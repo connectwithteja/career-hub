@@ -1,0 +1,640 @@
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminInterviews from "./pages/AdminInterviews";
+import MyInterviews from "./pages/MyInterviews";
+import JobDetails from "./pages/JobDetails";
+import ApplyJob from "./pages/ApplyJob";
+import MyApplications from "./pages/MyApplications";
+import Notifications from "./pages/Notifications";
+
+import AdminRoute from "./components/AdminRoute";
+import NotificationBell from "./components/NotificationBell";
+
+import { useAuth } from "./context/AuthContext";
+import { getOpenJobs } from "./services/jobService";
+
+import "./App.css";
+
+const categories = [
+  { name: "All Jobs", icon: "▦" },
+  { name: "IT", icon: "⌘" },
+  { name: "HR", icon: "♙" },
+  { name: "Finance", icon: "₹" },
+];
+
+function Home() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const [jobs, setJobs] = useState([]);
+  const [search, setSearch] = useState("");
+  const [location, setLocation] = useState("");
+  const [category, setCategory] = useState("All Jobs");
+  const [activeSection, setActiveSection] = useState("open");
+
+  const [loadingJobs, setLoadingJobs] = useState(true);
+  const [jobsError, setJobsError] = useState("");
+
+  useEffect(() => {
+    async function loadJobs() {
+      setLoadingJobs(true);
+      setJobsError("");
+
+      try {
+        const data = await getOpenJobs();
+        setJobs(data);
+      } catch (error) {
+        console.error("Error loading jobs:", error);
+        setJobsError("Unable to load jobs. Please try again.");
+      } finally {
+        setLoadingJobs(false);
+      }
+    }
+
+    loadJobs();
+  }, []);
+
+  const filteredJobs = useMemo(() => {
+    return jobs.filter((job) => {
+      const jobSkills = Array.isArray(job.skills)
+        ? job.skills.join(" ")
+        : "";
+
+      const matchesSearch = [
+        job.title,
+        job.company_name,
+        job.department,
+        jobSkills,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+      const matchesLocation = (job.location || "")
+        .toLowerCase()
+        .includes(location.toLowerCase());
+
+      const matchesCategory =
+        category === "All Jobs" ||
+        (job.department || "").toLowerCase() ===
+          category.toLowerCase();
+
+      return matchesSearch && matchesLocation && matchesCategory;
+    });
+  }, [jobs, search, location, category]);
+
+  const openJobs = jobs.length;
+  const holdJobs = 0;
+
+  const scrollToJobs = () => {
+    document.getElementById("jobs")?.scrollIntoView({
+      behavior: "smooth",
+    });
+  };
+
+  const selectSection = (section) => {
+    setActiveSection(section);
+    setCategory("All Jobs");
+    scrollToJobs();
+  };
+
+  const formatPostedDate = (date) => {
+    if (!date) return "Recently posted";
+
+    const postedDate = new Date(date);
+
+    if (Number.isNaN(postedDate.getTime())) {
+      return "Recently posted";
+    }
+
+    return `Posted ${postedDate.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    })}`;
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+      alert("Unable to log out. Please try again.");
+    }
+  };
+
+  return (
+    <div className="app">
+      {/* Navigation */}
+      <header className="navbar">
+        <a href="#home" className="brand">
+          <span className="brand-icon">CH</span>
+          <span>
+            Career <strong>Hub</strong>
+          </span>
+        </a>
+
+        <nav className="nav-links">
+          <a href="#home">Home</a>
+          <a href="#jobs">Find Jobs</a>
+
+          <a
+            href="#jobs"
+            onClick={() => setActiveSection("hold")}
+          >
+            Jobs on Hold
+          </a>
+
+          <a href="#about">About Us</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <div className="nav-actions">
+          {user ? (
+            <>
+              <NotificationBell />
+
+              <button
+                className="login-btn"
+                onClick={() => navigate("/dashboard")}
+              >
+                My Dashboard
+              </button>
+
+              <button
+                className="signup-btn"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                className="login-btn"
+                onClick={() => navigate("/login")}
+              >
+                Login
+              </button>
+
+              <button
+                className="signup-btn"
+                onClick={() => navigate("/register")}
+              >
+                Sign Up
+              </button>
+            </>
+          )}
+        </div>
+      </header>
+
+      <main>
+        {/* Hero Section */}
+        <section className="hero" id="home">
+          <div className="hero-content">
+            <span className="eyebrow">
+              YOUR CAREER JOURNEY STARTS HERE
+            </span>
+
+            <h1>
+              Connecting Talent
+              <br />
+              with <span>Opportunities.</span>
+            </h1>
+
+            <p>
+              Discover exciting career opportunities, explore
+              job openings and take the next step towards
+              your professional future.
+            </p>
+
+            <div className="hero-buttons">
+              <button className="primary-btn" onClick={scrollToJobs}>
+                Explore Jobs <span>→</span>
+              </button>
+
+              <a href="#about" className="secondary-btn">
+                Learn More
+              </a>
+            </div>
+
+            <div className="hero-stats">
+              <div>
+                <strong>{openJobs.toString().padStart(2, "0")}+</strong>
+                <span>Active Openings</span>
+              </div>
+
+              <div>
+                <strong>{holdJobs.toString().padStart(2, "0")}+</strong>
+                <span>Jobs on Hold</span>
+              </div>
+
+              <div>
+                <strong>100%</strong>
+                <span>Career Focused</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="hero-visual">
+            <div className="visual-circle">
+              <div className="visual-card main-visual-card">
+                <div className="visual-icon">💼</div>
+                <h3>Your Next Opportunity</h3>
+                <p>Find a role that matches your skills.</p>
+
+                <div className="visual-progress">
+                  <span></span>
+                </div>
+
+                <small>New opportunities await you</small>
+              </div>
+
+              <div className="floating-card floating-one">
+                <span className="float-icon">✓</span>
+                <div>
+                  <strong>Career Growth</strong>
+                  <small>Start your journey</small>
+                </div>
+              </div>
+
+              <div className="floating-card floating-two">
+                <span className="float-icon">★</span>
+                <div>
+                  <strong>Find Your Match</strong>
+                  <small>Explore opportunities</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Search Section */}
+        <section className="search-section">
+          <div className="search-heading">
+            <h2>Find Your Perfect Job</h2>
+            <p>
+              Search opportunities based on your skills and location.
+            </p>
+          </div>
+
+          <div className="search-box">
+            <div className="search-field">
+              <span>⌕</span>
+
+              <input
+                type="text"
+                placeholder="Job title, company or skills"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="search-divider"></div>
+
+            <div className="search-field">
+              <span>⌖</span>
+
+              <input
+                type="text"
+                placeholder="Enter location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+
+            <button className="search-btn" onClick={scrollToJobs}>
+              Search Jobs
+            </button>
+          </div>
+        </section>
+
+        {/* Jobs Section */}
+        <section className="jobs-section" id="jobs">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">CAREER OPPORTUNITIES</span>
+              <h2>Explore Job Openings</h2>
+              <p>
+                Discover opportunities that match your ambitions.
+              </p>
+            </div>
+          </div>
+
+          <div className="job-tabs">
+            <button
+              className={
+                activeSection === "open" ? "tab active" : "tab"
+              }
+              onClick={() => selectSection("open")}
+            >
+              Available Jobs <span>{openJobs}</span>
+            </button>
+
+            <button
+              className={
+                activeSection === "hold" ? "tab active" : "tab"
+              }
+              onClick={() => selectSection("hold")}
+            >
+              Jobs on Hold <span>{holdJobs}</span>
+            </button>
+          </div>
+
+          {activeSection === "open" && (
+            <div className="category-filters">
+              {categories.map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => setCategory(item.name)}
+                  className={
+                    category === item.name
+                      ? "category-chip selected"
+                      : "category-chip"
+                  }
+                >
+                  <span>{item.icon}</span> {item.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="jobs-grid">
+            {loadingJobs ? (
+              <div className="empty-state">
+                <h3>Loading opportunities...</h3>
+                <p>Please wait while we fetch the latest jobs.</p>
+              </div>
+            ) : jobsError ? (
+              <div className="empty-state">
+                <h3>Unable to load jobs</h3>
+                <p>{jobsError}</p>
+
+                <button
+                  className="secondary-btn"
+                  onClick={() => window.location.reload()}
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : activeSection === "hold" ? (
+              <div className="empty-state">
+                <span>⌕</span>
+                <h3>No jobs currently available here</h3>
+                <p>
+                  Held job records are not publicly displayed.
+                  Please check back later.
+                </p>
+              </div>
+            ) : filteredJobs.length > 0 ? (
+              filteredJobs.map((job) => (
+                <article className="job-card" key={job.id}>
+                  <div className="job-card-top">
+                    <div className="company-logo">
+                      {(job.company_name || "C").charAt(0).toUpperCase()}
+                    </div>
+
+                    <span className="status open">● Open</span>
+                  </div>
+
+                  <h3>{job.title}</h3>
+
+                  <p className="company-name">
+                    {job.company_name}
+                  </p>
+
+                  <div className="job-meta">
+                    <span>⌖ {job.location}</span>
+
+                    {job.experience && (
+                      <span>◷ {job.experience}</span>
+                    )}
+
+                    {job.employment_type && (
+                      <span>▣ {job.employment_type}</span>
+                    )}
+                  </div>
+
+                  <div className="skill-list">
+                    {(job.skills || []).map((skill, index) => (
+                      <span key={`${skill}-${index}`}>{skill}</span>
+                    ))}
+                  </div>
+
+                  <div className="job-card-footer">
+                    <span>{formatPostedDate(job.created_at)}</span>
+
+                    <button
+                      onClick={() => navigate(`/jobs/${job.id}`)}
+                    >
+                      View Details →
+                    </button>
+                  </div>
+                </article>
+              ))
+            ) : (
+              <div className="empty-state">
+                <span>⌕</span>
+                <h3>No jobs found</h3>
+                <p>
+                  Try changing your search or category filters.
+                </p>
+
+                <button
+                  className="secondary-btn"
+                  onClick={() => {
+                    setSearch("");
+                    setLocation("");
+                    setCategory("All Jobs");
+                  }}
+                >
+                  Clear Filters
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* About Section */}
+        <section className="about-section" id="about">
+          <div className="about-icon">✦</div>
+
+          <span className="eyebrow">ABOUT CAREER HUB</span>
+
+          <h2>
+            Building Connections.
+            <br />
+            <span>Creating Opportunities.</span>
+          </h2>
+
+          <p>
+            Career Hub brings job seekers and career opportunities
+            together in one place. Our goal is to make discovering
+            and applying for opportunities simple and accessible.
+          </p>
+
+          <button className="primary-btn" onClick={scrollToJobs}>
+            Explore Opportunities →
+          </button>
+        </section>
+
+        {/* Call to Action */}
+        <section className="cta-section">
+          <div>
+            <span className="eyebrow">
+              YOUR NEXT CHAPTER STARTS HERE
+            </span>
+
+            <h2>Ready to take the next step?</h2>
+
+            <p>
+              Explore the latest openings and find your opportunity.
+            </p>
+          </div>
+
+          <button className="cta-btn" onClick={scrollToJobs}>
+            Browse Jobs →
+          </button>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="footer" id="contact">
+        <div className="footer-top">
+          <div>
+            <a href="#home" className="brand footer-brand">
+              <span className="brand-icon">CH</span>
+              <span>
+                Career <strong>Hub</strong>
+              </span>
+            </a>
+
+            <p>Connecting Talent with Opportunities.</p>
+          </div>
+
+          <div className="footer-links">
+            <a href="#home">Home</a>
+            <a href="#jobs">Find Jobs</a>
+            <a href="#about">About Us</a>
+            <a href="mailto:careers@example.com">Contact Us</a>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} Career Hub. All rights reserved.
+          </span>
+
+          <span>Connecting Talent with Opportunities.</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div>Checking authentication...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+
+      <Route path="/register" element={<Register />} />
+
+      <Route path="/login" element={<Login />} />
+
+      {/* Job Details Route */}
+      <Route path="/jobs/:id" element={<JobDetails />} />
+
+      {/* Apply for Job Route */}
+      <Route path="/apply/:id" element={<ApplyJob />} />
+
+      {/* Candidate Dashboard */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Candidate Applications */}
+      <Route
+        path="/my-applications"
+        element={
+          <ProtectedRoute>
+            <MyApplications />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Candidate Interviews */}
+      <Route
+        path="/my-interviews"
+        element={
+          <ProtectedRoute>
+            <MyInterviews />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Candidate Notifications */}
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedRoute>
+            <Notifications />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* HR Admin Route */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminDashboard />
+          </AdminRoute>
+        }
+      />
+
+      {/* Admin Interviews Route */}
+      <Route
+        path="/admin/interviews"
+        element={
+          <AdminRoute>
+            <AdminInterviews />
+          </AdminRoute>
+        }
+      />
+    </Routes>
+  );
+}
+
+export default App;

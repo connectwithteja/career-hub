@@ -1,0 +1,227 @@
+
+.my-applications-page {
+  min-height: 100vh;
+  background: #f4f7fc;
+  padding: 35px 20px;
+  color: #1e293b;
+}
+
+.my-applications-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.my-applications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.my-applications-header h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  color: #123b70;
+}
+
+.my-applications-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.my-applications-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.my-applications-actions a,
+.application-job-link {
+  display: inline-block;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.my-applications-actions a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #e5efff;
+  color: #1556a5;
+}
+
+.my-applications-actions a:hover {
+  background: #d5e5ff;
+}
+
+.applications-summary {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.applications-summary span {
+  display: block;
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.applications-summary strong {
+  font-size: 30px;
+  color: #1556a5;
+}
+
+.applications-list {
+  display: grid;
+  gap: 18px;
+}
+
+.application-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.application-card h2 {
+  margin: 0 0 8px;
+  color: #123b70;
+  font-size: 21px;
+}
+
+.application-company {
+  margin: 0 0 16px;
+  color: #475569;
+  font-weight: 600;
+}
+
+.application-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-bottom: 16px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.application-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #e5efff;
+  color: #1556a5;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.application-job-link {
+  margin-top: 15px;
+  color: #1556a5;
+}
+
+.application-job-link:hover {
+  text-decoration: underline;
+}
+
+.applications-loading,
+.applications-error,
+.applications-empty {
+  background: #fff;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  color: #64748b;
+}
+
+.applications-error {
+  color: #b91c1c;
+}
+
+.applications-empty h2 {
+  color: #123b70;
+  margin-top: 0;
+}
+
+.applications-empty a {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 11px 18px;
+  background: #1556a5;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .my-applications-page {
+    padding: 24px 14px;
+  }
+
+  .my-applications-header h1 {
+    font-size: 25px;
+  }
+
+  .application-card {
+    padding: 18px;
+  }
+}
+/* Application Status Timeline */
+
+.application-status-timeline {
+  margin-top: 24px;
+  padding: 20px;
+  background: #f5f8fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.application-status-timeline h3 {
+  margin-bottom: 20px;
+  color: #17365d;
+  font-size: 17px;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 22px;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-dot {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  background: #2563eb;
+  border: 3px solid #dbeafe;
+  border-radius: 50%;
+}
+
+.timeline-item strong {
+  display: block;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.timeline-item p {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.timeline-empty {
+  color: #64748b;
+  font-size: 13px;
+}
