@@ -20,7 +20,7 @@ import Notifications from "./pages/Notifications";
 import AdminRoute from "./components/AdminRoute";
 import NotificationBell from "./components/NotificationBell";
 
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./Context/AuthContext";
 import { getOpenJobs } from "./services/jobService";
 
 import "./App.css";
