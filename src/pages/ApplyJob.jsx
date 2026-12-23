@@ -57,7 +57,9 @@ export default function ApplyJob() {
         if (!active) return;
 
         if (!jobData) {
-          setError("This job is unavailable or no longer accepting applications.");
+          setError(
+            "This job is unavailable or no longer accepting applications."
+          );
           return;
         }
 
@@ -150,7 +152,7 @@ export default function ApplyJob() {
     <div className="apply-page">
       <header className="apply-navbar">
         <Link to="/" className="apply-brand">
-          Career Hub
+          TalentBridge
         </Link>
 
         <Link to="/dashboard" className="apply-dashboard-link">

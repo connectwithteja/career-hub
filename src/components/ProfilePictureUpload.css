@@ -1,12 +1,17 @@
 
+/* =====================================
+   TALENTBRIDGE - PROFILE PICTURE
+===================================== */
+
 .picture-upload {
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 24px;
-  background: linear-gradient(135deg, #eff6ff, #ffffff);
-  border: 1px solid #dbeafe;
-  border-radius: 18px;
+  padding: 26px;
+  background: linear-gradient(135deg, #e9e3d5, #f3efe5);
+  border: 1px solid #d8cfbb;
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(16, 27, 48, 0.06);
 }
 
 .picture-avatar {
@@ -15,9 +20,9 @@
   flex-shrink: 0;
   border-radius: 50%;
   padding: 5px;
-  background: white;
-  border: 3px solid #2563eb;
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.18);
+  background: #101b30;
+  border: 3px solid #d4af37;
+  box-shadow: 0 6px 20px rgba(16, 27, 48, 0.16);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -35,7 +40,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #dbeafe;
+  background: #263b5d;
+  color: #d4af37;
   border-radius: 50%;
   font-size: 48px;
 }
@@ -43,12 +49,12 @@
 .picture-info h2 {
   margin: 0 0 8px;
   font-size: 22px;
-  color: #17365d;
+  color: #101b30;
 }
 
 .picture-info p {
   margin: 0 0 16px;
-  color: #64748b;
+  color: #626b78;
   font-size: 14px;
 }
 
@@ -65,32 +71,34 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 20px;
-  border: none;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .picture-select-btn {
-  background: #2563eb;
-  color: white;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+  background: #101b30;
+  color: #ffffff;
+  border-color: #101b30;
 }
 
 .picture-select-btn:hover {
-  background: #1d4ed8;
+  background: #263b5d;
   transform: translateY(-2px);
 }
 
 .picture-save-btn {
-  background: #16a34a;
-  color: white;
+  background: #d4af37;
+  color: #101b30;
+  border-color: #d4af37;
 }
 
 .picture-save-btn:hover {
-  background: #15803d;
+  background: #e5c65d;
+  transform: translateY(-2px);
 }
 
 .picture-select-btn:disabled,
@@ -102,7 +110,7 @@
 .picture-hint {
   display: block;
   margin-top: 12px;
-  color: #64748b;
+  color: #777361;
   font-size: 12px;
 }
 
@@ -114,13 +122,15 @@
 }
 
 .picture-success {
-  background: #dcfce7;
-  color: #166534;
+  background: #e2ebdc;
+  color: #376b42;
+  border: 1px solid #bfd0b7;
 }
 
 .picture-error {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #f3dfdc;
+  color: #9b3028;
+  border: 1px solid #dfb9b2;
 }
 
 @media (max-width: 600px) {

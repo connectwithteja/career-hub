@@ -1,12 +1,12 @@
 
-/* =========================
-   DASHBOARD LAYOUT
-========================= */
+/* =====================================
+   TALENTBRIDGE - CANDIDATE DASHBOARD
+===================================== */
 
 .dashboard-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f0f6ff 0%, #f8fafc 50%, #edf4ff 100%);
-  color: #243b53;
+  background: #eae5d9;
+  color: #263247;
   font-family: "Segoe UI", Arial, sans-serif;
 }
 
@@ -14,25 +14,23 @@
   box-sizing: border-box;
 }
 
-/* =========================
-   HEADER
-========================= */
+/* HEADER */
 
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 18px 7%;
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid #dbeafe;
-  box-shadow: 0 4px 20px rgba(15, 43, 85, 0.06);
+  background: #101b30;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 4px 18px rgba(16, 27, 48, 0.16);
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
 .dashboard-brand {
-  color: #173b70;
+  color: #f7f5ef;
   font-size: 28px;
   font-weight: 800;
   text-decoration: none;
@@ -40,78 +38,82 @@
 }
 
 .dashboard-brand strong {
-  color: #2563eb;
+  color: #d4af37;
 }
 
 .logout-btn {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: white;
-  border: none;
-  padding: 12px 26px;
-  border-radius: 12px;
+  background: #d4af37;
+  color: #101b30;
+  border: 1px solid #d4af37;
+  padding: 11px 25px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+  font-weight: 700;
   transition: all 0.25s ease;
 }
 
 .logout-btn:hover {
+  background: #e5c65d;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
 }
 
-/* =========================
-   MAIN CONTENT
-========================= */
+/* MAIN CONTENT */
 
 .dashboard-content {
   max-width: 1150px;
-  margin: 32px auto;
-  padding: 0 24px 40px;
+  margin: 36px auto;
+  padding: 0 24px 50px;
 }
 
-/* =========================
-   WELCOME BANNER
-========================= */
+/* WELCOME BANNER */
 
 .dashboard-welcome {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(
-    120deg,
-    #102a56 0%,
-    #174a9c 50%,
-    #2563eb 100%
-  );
-  padding: 38px 36px;
-  border-radius: 24px;
-  margin-bottom: 28px;
-  box-shadow: 0 12px 30px rgba(30, 64, 175, 0.18);
+  background: linear-gradient(120deg, #101b30, #1b2e4d 70%, #263b5d);
+  padding: 42px 38px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+  box-shadow: 0 12px 28px rgba(16, 27, 48, 0.18);
+  border: 1px solid rgba(212, 175, 55, 0.2);
 }
 
 .dashboard-welcome::before {
   content: "";
   position: absolute;
-  width: 230px;
-  height: 230px;
-  background: rgba(255, 255, 255, 0.07);
+  width: 240px;
+  height: 240px;
+  background: rgba(212, 175, 55, 0.09);
+  border: 1px solid rgba(212, 175, 55, 0.2);
   border-radius: 50%;
-  right: -40px;
-  top: -100px;
+  right: -45px;
+  top: -115px;
   pointer-events: none;
 }
 
 .dashboard-welcome::after {
   content: "";
   position: absolute;
-  width: 150px;
-  height: 150px;
-  background: rgba(255, 255, 255, 0.06);
+  width: 145px;
+  height: 145px;
+  background: rgba(212, 175, 55, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.15);
   border-radius: 50%;
-  right: 100px;
+  right: 110px;
   bottom: -100px;
   pointer-events: none;
+}
+
+.dashboard-eyebrow {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  color: #d4af37;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
 }
 
 .dashboard-welcome h1 {
@@ -121,53 +123,51 @@
   font-size: 34px;
   font-weight: 750;
   letter-spacing: -0.8px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
 }
 
 .dashboard-welcome p {
   position: relative;
   z-index: 1;
-  color: #dbeafe;
+  color: #d7deea;
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.7;
   margin: 0;
+  max-width: 680px;
 }
 
-/* =========================
-   DASHBOARD CARDS
-========================= */
+/* DASHBOARD CARDS */
 
 .dashboard-card {
-  background: #ffffff;
+  background: #f3efe5;
   padding: 28px;
-  border: 1px solid #e2e8f0;
-  border-radius: 22px;
+  border: 1px solid #d8cfbb;
+  border-radius: 14px;
   margin-bottom: 24px;
-  box-shadow: 0 6px 24px rgba(30, 64, 110, 0.06);
-  transition: box-shadow 0.25s ease;
+  box-shadow: 0 5px 20px rgba(16, 27, 48, 0.07);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .dashboard-card:hover {
-  box-shadow: 0 10px 30px rgba(30, 64, 110, 0.1);
+  border-color: #c9b779;
+  box-shadow: 0 9px 26px rgba(16, 27, 48, 0.11);
 }
 
 .dashboard-card h2 {
-  color: #173b70;
-  margin: 0 0 16px;
-  font-size: 23px;
-  font-weight: 700;
+  color: #101b30;
+  margin: 0 0 15px;
+  font-size: 22px;
+  font-weight: 750;
   letter-spacing: -0.4px;
 }
 
 .dashboard-card p {
-  color: #64748b;
+  color: #626b78;
   line-height: 1.7;
   font-size: 15px;
 }
 
-/* =========================
-   PROFILE HEADING
-========================= */
+/* PROFILE HEADING */
 
 .profile-heading {
   display: flex;
@@ -176,7 +176,7 @@
   gap: 16px;
   margin-bottom: 24px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #dcd3c0;
 }
 
 .profile-heading h2 {
@@ -185,59 +185,61 @@
 
 .edit-profile-btn,
 .cancel-profile-btn {
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
-  padding: 11px 20px;
-  border-radius: 10px;
+  border: 1px solid #c5a13a;
+  background: #e9dfc6;
+  color: #665017;
+  padding: 10px 19px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   transition: all 0.25s ease;
 }
 
-.edit-profile-btn:hover,
-.cancel-profile-btn:hover {
-  background: #dbeafe;
-  border-color: #93c5fd;
+.edit-profile-btn:hover {
+  background: #d4af37;
+  color: #101b30;
   transform: translateY(-2px);
 }
 
-/* =========================
-   PROFILE DETAILS
-========================= */
+.cancel-profile-btn {
+  border-color: #c9c4b8;
+  background: #e8e4da;
+  color: #475569;
+}
+
+.cancel-profile-btn:hover {
+  background: #d9d4c8;
+}
+
+/* PROFILE DETAILS */
 
 .profile-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
 
 .profile-details > div {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background: #f8faff;
-  border: 1px solid #e5edf8;
-  border-radius: 14px;
-  padding: 17px 20px;
-  transition: background 0.2s ease;
-}
-
-.profile-details > div:hover {
-  background: #eff6ff;
+  background: #e9e3d5;
+  border: 1px solid #d8cfbb;
+  border-radius: 10px;
+  padding: 17px 19px;
 }
 
 .profile-details span {
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
+  color: #8b8068;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
 }
 
 .profile-details strong {
-  color: #1e3a5f;
+  color: #263247;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.6;
@@ -245,9 +247,7 @@
   white-space: pre-wrap;
 }
 
-/* =========================
-   PROFILE FORM
-========================= */
+/* PROFILE FORM */
 
 .dashboard-card form {
   display: flex;
@@ -256,19 +256,19 @@
 
 .dashboard-card form label {
   margin: 14px 0 8px;
-  color: #334155;
-  font-weight: 600;
+  color: #263247;
+  font-weight: 650;
   font-size: 14px;
 }
 
 .dashboard-card form input:not([type="file"]),
 .dashboard-card form textarea {
   width: 100%;
-  padding: 14px 16px;
-  border: 1.5px solid #dbe3ef;
-  border-radius: 12px;
-  background: #f8fafc;
-  color: #1e293b;
+  padding: 13px 15px;
+  border: 1px solid #d4cbb7;
+  border-radius: 8px;
+  background: #eae5d9;
+  color: #263247;
   font-family: inherit;
   font-size: 15px;
   transition: all 0.2s ease;
@@ -283,20 +283,26 @@
 .dashboard-card form input:focus,
 .dashboard-card form textarea:focus {
   outline: none;
-  border-color: #2563eb;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+  border-color: #b99732;
+  background: #f8f5ec;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
 }
 
 .dashboard-card form input::placeholder,
 .dashboard-card form textarea::placeholder {
-  color: #94a3b8;
+  color: #92908a;
 }
 
 .dashboard-card form input:disabled {
-  background: #e9eef5;
-  color: #64748b;
+  background: #dcd7cb;
+  color: #737a85;
   cursor: not-allowed;
+}
+
+.field-hint {
+  margin-top: 7px;
+  color: #85816f;
+  font-size: 12px;
 }
 
 .profile-actions {
@@ -311,9 +317,7 @@
   cursor: not-allowed;
 }
 
-/* =========================
-   PRIMARY BUTTONS
-========================= */
+/* PRIMARY BUTTONS */
 
 .dashboard-jobs-btn {
   display: inline-flex;
@@ -321,29 +325,26 @@
   justify-content: center;
   gap: 8px;
   margin-top: 12px;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: #101b30;
   color: #ffffff;
   text-decoration: none;
-  padding: 13px 24px;
-  border: none;
-  border-radius: 11px;
+  padding: 13px 23px;
+  border: 1px solid #101b30;
+  border-radius: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
   transition: all 0.25s ease;
 }
 
 .dashboard-jobs-btn:hover {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af);
-  color: #ffffff;
+  background: #d4af37;
+  border-color: #d4af37;
+  color: #101b30;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
 }
 
-/* =========================
-   NOTIFICATIONS & MESSAGES
-========================= */
+/* NOTIFICATIONS */
 
 .dashboard-loading {
   min-height: 60vh;
@@ -352,37 +353,35 @@
   justify-content: center;
   padding: 80px 20px;
   text-align: center;
-  color: #173b70;
+  color: #101b30;
   font-size: 18px;
   font-weight: 600;
 }
 
 .dashboard-error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-  padding: 16px 20px;
-  border-radius: 12px;
+  background: #f3dfdc;
+  color: #9b3028;
+  border: 1px solid #dfb9b2;
+  padding: 15px 19px;
+  border-radius: 9px;
   margin-bottom: 20px;
   font-size: 14px;
 }
 
 .dashboard-success {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-  padding: 16px 20px;
-  border-radius: 12px;
+  background: #e2ebdc;
+  color: #376b42;
+  border: 1px solid #bfd0b7;
+  padding: 15px 19px;
+  border-radius: 9px;
   margin-bottom: 18px;
   font-size: 14px;
 }
 
-/* =========================
-   RESUME UPLOAD SECTION
-========================= */
+/* RESUME UPLOAD */
 
 .resume-card h2 {
-  color: #173b70;
+  color: #101b30;
   margin-bottom: 14px;
 }
 
@@ -392,19 +391,18 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 20px;
-  background: linear-gradient(135deg, #eff6ff, #f8fafc);
-  border: 1px solid #dbeafe;
-  border-radius: 16px;
+  background: #e9e3d5;
+  border: 1px solid #d8cfbb;
+  border-radius: 11px;
   margin: 20px 0;
 }
 
 .resume-file-icon {
-  background: linear-gradient(135deg, #2563eb, #1e40af);
-  color: white;
+  background: #101b30;
+  color: #d4af37;
   padding: 15px;
-  border-radius: 12px;
+  border-radius: 9px;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
 }
 
 .resume-current div {
@@ -413,7 +411,7 @@
 
 .resume-current p,
 .resume-empty {
-  color: #64748b;
+  color: #687386;
   font-size: 14px;
   margin-top: 5px;
 }
@@ -426,61 +424,57 @@
 }
 
 .resume-form label {
-  color: #334155;
-  font-weight: 600;
+  color: #263247;
+  font-weight: 650;
   font-size: 14px;
 }
 
 .resume-form input[type="file"] {
   padding: 14px;
-  border: 2px dashed #b5c9e6;
-  border-radius: 12px;
-  background: #f8faff;
+  border: 1.5px dashed #c9b779;
+  border-radius: 9px;
+  background: #eae5d9;
   width: 100%;
   color: #475569;
 }
 
 .resume-form input[type="file"]::file-selector-button {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #101b30;
+  color: #ffffff;
   border: none;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
   margin-right: 12px;
 }
 
 .resume-selected {
-  color: #2563eb;
+  color: #92721e;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .resume-link-message {
   margin: 12px 0;
   font-size: 13px;
-  color: #64748b;
+  color: #687386;
 }
 
 .resume-link-message a {
-  color: #2563eb;
-  font-weight: 600;
+  color: #92721e;
+  font-weight: 700;
 }
 
-/* =========================
-   ACCESSIBILITY
-========================= */
+/* ACCESSIBILITY */
 
 .dashboard-page button:focus-visible,
 .dashboard-page a:focus-visible {
-  outline: 3px solid #60a5fa;
+  outline: 3px solid #d4af37;
   outline-offset: 3px;
 }
 
-/* =========================
-   TABLET RESPONSIVE
-========================= */
+/* TABLET */
 
 @media (max-width: 768px) {
   .dashboard-header {
@@ -493,8 +487,8 @@
   }
 
   .dashboard-welcome {
-    padding: 28px 24px;
-    border-radius: 18px;
+    padding: 30px 24px;
+    border-radius: 13px;
   }
 
   .dashboard-welcome h1 {
@@ -503,7 +497,6 @@
 
   .dashboard-card {
     padding: 22px;
-    border-radius: 18px;
   }
 
   .profile-details {
@@ -512,9 +505,7 @@
   }
 }
 
-/* =========================
-   MOBILE RESPONSIVE
-========================= */
+/* MOBILE */
 
 @media (max-width: 480px) {
   .dashboard-brand {

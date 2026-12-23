@@ -32,11 +32,12 @@ function Login() {
     <div className="auth-page">
       <div className="auth-card">
         <Link to="/" className="auth-brand">
-          <span className="auth-brand-icon">CH</span>
-          Career <strong>Hub</strong>
+          <span className="auth-brand-icon">TB</span>
+          Talent<strong>Bridge</strong>
         </Link>
 
         <h1>Welcome Back</h1>
+
         <p className="auth-subtitle">
           Login to continue your career journey.
         </p>
@@ -45,6 +46,7 @@ function Login() {
 
         <form onSubmit={handleSubmit}>
           <label>Email Address</label>
+
           <input
             type="email"
             placeholder="Enter your email"
@@ -54,6 +56,7 @@ function Login() {
           />
 
           <label>Password</label>
+
           <input
             type="password"
             placeholder="Enter your password"
@@ -72,11 +75,12 @@ function Login() {
         </form>
 
         <p className="auth-switch">
-          Don't have an account? <Link to="/register">Sign Up</Link>
+          Don't have an account?{" "}
+          <Link to="/register">Sign Up</Link>
         </p>
 
         <Link to="/" className="auth-back">
-          ← Back to Career Hub
+          ← Back to TalentBridge
         </Link>
       </div>
     </div>

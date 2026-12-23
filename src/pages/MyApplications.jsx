@@ -129,7 +129,7 @@ export default function MyApplications() {
     <div className="my-applications-page">
       <header className="applications-navbar">
         <Link to="/" className="applications-brand">
-          Career Hub
+          TalentBridge
         </Link>
 
         <Link to="/dashboard" className="applications-dashboard-link">

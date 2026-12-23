@@ -71,13 +71,14 @@ function Register() {
     <div className="auth-page">
       <div className="auth-card">
         <Link to="/" className="auth-brand">
-          <span className="auth-brand-icon">CH</span>
-          Career <strong>Hub</strong>
+          <span className="auth-brand-icon">TB</span>
+          Talent<strong>Bridge</strong>
         </Link>
 
         <h1>Create Your Account</h1>
+
         <p className="auth-subtitle">
-          Join Career Hub and discover new opportunities.
+          Join TalentBridge and discover new opportunities.
         </p>
 
         {error && <div className="auth-error">{error}</div>}
@@ -86,6 +87,7 @@ function Register() {
         {!success && (
           <form onSubmit={handleSubmit}>
             <label>Full Name</label>
+
             <input
               name="fullName"
               type="text"
@@ -96,6 +98,7 @@ function Register() {
             />
 
             <label>Email Address</label>
+
             <input
               name="email"
               type="email"
@@ -106,6 +109,7 @@ function Register() {
             />
 
             <label>Phone Number</label>
+
             <input
               name="phone"
               type="tel"
@@ -116,6 +120,7 @@ function Register() {
             />
 
             <label>Password</label>
+
             <input
               name="password"
               type="password"
@@ -127,6 +132,7 @@ function Register() {
             />
 
             <label>Confirm Password</label>
+
             <input
               name="confirmPassword"
               type="password"
@@ -148,11 +154,12 @@ function Register() {
         )}
 
         <p className="auth-switch">
-          Already have an account? <Link to="/login">Login</Link>
+          Already have an account?{" "}
+          <Link to="/login">Login</Link>
         </p>
 
         <Link to="/" className="auth-back">
-          ← Back to Career Hub
+          ← Back to TalentBridge
         </Link>
       </div>
     </div>

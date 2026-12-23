@@ -13,10 +13,9 @@ import "./AdminDashboard.css";
 
 import AdminApplications from "../components/AdminApplications";
 
-
 const initialForm = {
   title: "",
-  company_name: "Career Hub",
+  company_name: "TalentBridge",
   department: "",
   location: "",
   employment_type: "Full-time",
@@ -134,7 +133,7 @@ export default function AdminDashboard() {
 
     setForm({
       title: job.title || "",
-      company_name: job.company_name || "Career Hub",
+      company_name: job.company_name || "TalentBridge",
       department: job.department || "",
       location: job.location || "",
       employment_type: job.employment_type || "Full-time",
@@ -212,9 +211,9 @@ export default function AdminDashboard() {
     <div className="admin-page">
       <header className="admin-header">
         <div className="admin-brand">
-          <span className="brand-icon">CH</span>
+          <span className="brand-icon">TB</span>
           <div>
-            <h2>Career Hub</h2>
+            <h2>TalentBridge</h2>
             <p>HR Administration</p>
           </div>
         </div>
@@ -234,7 +233,6 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Statistics */}
         <section className="admin-stats">
           <div className="admin-stat-card">
             <span>Total Jobs</span>
@@ -257,11 +255,9 @@ export default function AdminDashboard() {
           </div>
         </section>
 
-        {/* Messages */}
         {error && <div className="admin-alert error">{error}</div>}
         {success && <div className="admin-alert success">{success}</div>}
 
-        {/* Job Form */}
         <section className="admin-panel">
           <div className="admin-panel-heading">
             <div>
@@ -482,7 +478,6 @@ export default function AdminDashboard() {
           </form>
         </section>
 
-        {/* Jobs Table */}
         <section className="admin-panel">
           <div className="admin-panel-heading">
             <div>
@@ -573,7 +568,7 @@ export default function AdminDashboard() {
             </div>
           )}
         </section>
-        {/* Application Management */}
+
         <AdminApplications />
       </main>
     </div>

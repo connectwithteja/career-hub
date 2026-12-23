@@ -34,7 +34,6 @@ function Dashboard() {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState("");
 
-  // Fetch candidate profile
   useEffect(() => {
     async function fetchProfile() {
       if (!user) {
@@ -74,7 +73,6 @@ function Dashboard() {
     fetchProfile();
   }, [user]);
 
-  // Start editing profile
   function startEditing() {
     setForm({
       full_name: profile?.full_name || "",
@@ -93,7 +91,6 @@ function Dashboard() {
     setEditing(true);
   }
 
-  // Handle form inputs
   function handleChange(e) {
     const { name, value } = e.target;
 
@@ -103,7 +100,6 @@ function Dashboard() {
     }));
   }
 
-  // Save updated profile
   async function handleProfileUpdate(e) {
     e.preventDefault();
 
@@ -161,7 +157,6 @@ function Dashboard() {
     }
   }
 
-  // Logout
   async function handleLogout() {
     try {
       await logout();
@@ -174,7 +169,7 @@ function Dashboard() {
   if (loading) {
     return (
       <div className="dashboard-loading">
-        Loading your dashboard...
+        Loading your TalentBridge dashboard...
       </div>
     );
   }
@@ -183,25 +178,27 @@ function Dashboard() {
     <div className="dashboard-page">
       <header className="dashboard-header">
         <Link to="/" className="dashboard-brand">
-          Career <strong>Hub</strong>
+          Talent<strong>Bridge</strong>
         </Link>
 
-        <button
-          onClick={handleLogout}
-          className="logout-btn"
-        >
+        <button onClick={handleLogout} className="logout-btn">
           Logout
         </button>
       </header>
 
       <main className="dashboard-content">
         <div className="dashboard-welcome">
+          <span className="dashboard-eyebrow">
+            CANDIDATE PORTAL
+          </span>
+
           <h1>
             Welcome, {profile?.full_name || "Candidate"}!
           </h1>
 
           <p>
-            Manage your Career Hub account and explore opportunities.
+            Manage your professional profile, track applications,
+            and discover your next career opportunity.
           </p>
         </div>
 
@@ -211,7 +208,6 @@ function Dashboard() {
           </div>
         )}
 
-        {/* Profile Picture Upload */}
         {profile && (
           <section className="dashboard-card">
             <ProfilePictureUpload
@@ -226,12 +222,10 @@ function Dashboard() {
           </section>
         )}
 
-        {/* Profile Strength */}
         {profile && (
           <ProfileStrength profile={profile} />
         )}
 
-        {/* Profile Preview Button */}
         {profile && (
           <section className="dashboard-card">
             <div className="profile-heading">
@@ -252,7 +246,6 @@ function Dashboard() {
           </section>
         )}
 
-        {/* Candidate Profile Section */}
         <section className="dashboard-card">
           <div className="profile-heading">
             <h2>My Profile</h2>
@@ -276,7 +269,6 @@ function Dashboard() {
           {editing ? (
             <form onSubmit={handleProfileUpdate}>
               <label>Full Name</label>
-
               <input
                 type="text"
                 name="full_name"
@@ -287,7 +279,6 @@ function Dashboard() {
               />
 
               <label>Email Address</label>
-
               <input
                 type="email"
                 value={profile?.email || ""}
@@ -295,7 +286,6 @@ function Dashboard() {
               />
 
               <label>Phone Number</label>
-
               <input
                 type="tel"
                 name="phone"
@@ -305,7 +295,6 @@ function Dashboard() {
               />
 
               <label>Location</label>
-
               <input
                 type="text"
                 name="location"
@@ -315,7 +304,6 @@ function Dashboard() {
               />
 
               <label>Professional Summary</label>
-
               <textarea
                 name="professional_summary"
                 value={form.professional_summary}
@@ -325,7 +313,6 @@ function Dashboard() {
               />
 
               <label>Skills</label>
-
               <input
                 type="text"
                 name="skills"
@@ -339,7 +326,6 @@ function Dashboard() {
               </small>
 
               <label>Education</label>
-
               <textarea
                 name="education"
                 value={form.education}
@@ -349,7 +335,6 @@ function Dashboard() {
               />
 
               <label>Work Experience</label>
-
               <textarea
                 name="work_experience"
                 value={form.work_experience}
@@ -432,14 +417,11 @@ function Dashboard() {
                 </div>
               </div>
             ) : (
-              <p>
-                Unable to load your profile information.
-              </p>
+              <p>Unable to load your profile information.</p>
             )
           )}
         </section>
 
-        {/* Resume Upload Section */}
         <ResumeUpload
           user={user}
           profile={profile}
@@ -451,13 +433,10 @@ function Dashboard() {
           }
         />
 
-        {/* My Applications Section */}
         <section className="dashboard-card">
           <h2>My Applications</h2>
-
           <p>
-            Track your submitted job applications and check
-            their latest status.
+            Track your submitted job applications and check their latest status.
           </p>
 
           <Link
@@ -468,24 +447,18 @@ function Dashboard() {
           </Link>
         </section>
 
-        {/* Career Opportunities Section */}
         <section className="dashboard-card">
           <h2>Career Opportunities</h2>
-
           <p>
             Explore available jobs and find your next opportunity.
           </p>
 
-          <Link
-            to="/"
-            className="dashboard-jobs-btn"
-          >
+          <Link to="/" className="dashboard-jobs-btn">
             Explore Jobs
           </Link>
         </section>
       </main>
 
-      {/* Candidate Profile Preview Modal */}
       {showPreview && profile && (
         <ProfilePreview
           profile={profile}

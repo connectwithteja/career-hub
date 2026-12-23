@@ -1,11 +1,15 @@
 
+/* =====================================
+   TALENTBRIDGE - PROFILE STRENGTH
+===================================== */
+
 .profile-strength {
-  background: #ffffff;
-  border: 1px solid #e5eaf2;
-  border-radius: 16px;
-  padding: 25px;
+  background: #f3efe5;
+  border: 1px solid #d8cfbb;
+  border-radius: 14px;
+  padding: 26px;
   margin-bottom: 25px;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 5px 18px rgba(16, 27, 48, 0.06);
 }
 
 .strength-header {
@@ -26,8 +30,8 @@
   align-items: center;
   justify-content: center;
   background: conic-gradient(
-    #2563eb var(--progress),
-    #e8edf5 0
+    #d4af37 var(--progress),
+    #d5cebd 0
   );
   position: relative;
 }
@@ -36,7 +40,7 @@
   width: 99px;
   height: 99px;
   border-radius: 50%;
-  background: white;
+  background: #eae5d9;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -44,12 +48,12 @@
 
 .strength-ring-inner strong {
   font-size: 27px;
-  color: #1e293b;
+  color: #101b30;
 }
 
 .strength-info h2 {
   margin: 0 0 10px;
-  color: #1e293b;
+  color: #101b30;
   font-size: 21px;
 }
 
@@ -59,29 +63,30 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #e9dfc6;
+  color: #765b17;
+  border: 1px solid #d8c58e;
 }
 
 .strength-info p {
-  color: #64748b;
+  color: #626b78;
   margin: 10px 0 5px;
   font-size: 14px;
 }
 
 .strength-info small {
-  color: #94a3b8;
+  color: #85816f;
   font-size: 12px;
 }
 
 .strength-checklist {
-  border-top: 1px solid #e9edf4;
+  border-top: 1px solid #dcd3c0;
   padding-top: 20px;
 }
 
 .strength-checklist h3 {
   font-size: 16px;
-  color: #334155;
+  color: #101b30;
   margin: 0 0 17px;
 }
 
@@ -96,7 +101,7 @@
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: #64748b;
+  color: #777361;
 }
 
 .checklist-icon {
@@ -111,54 +116,62 @@
 }
 
 .checklist-item.completed .checklist-icon {
-  background: #dcfce7;
-  color: #16a34a;
+  background: #d4af37;
+  color: #101b30;
 }
 
 .checklist-item.pending .checklist-icon {
-  background: #f1f5f9;
-  color: #94a3b8;
+  background: #ded9cc;
+  color: #85816f;
 }
 
 .checklist-item.completed {
-  color: #334155;
+  color: #263247;
 }
+
+/* MEDIUM PROFILE */
 
 .profile-strength.medium .strength-ring {
   background: conic-gradient(
-    #eab308 var(--progress),
-    #e8edf5 0
+    #c5a13a var(--progress),
+    #d5cebd 0
   );
 }
 
 .profile-strength.medium .strength-badge {
-  background: #fef9c3;
-  color: #a16207;
+  background: #e9dfc6;
+  color: #765b17;
 }
+
+/* WEAK PROFILE */
 
 .profile-strength.weak .strength-ring {
   background: conic-gradient(
-    #f97316 var(--progress),
-    #e8edf5 0
+    #b9783e var(--progress),
+    #d5cebd 0
   );
 }
 
 .profile-strength.weak .strength-badge {
-  background: #ffedd5;
-  color: #c2410c;
+  background: #f0e0d0;
+  color: #945326;
 }
+
+/* EXCELLENT PROFILE */
 
 .profile-strength.excellent .strength-ring {
   background: conic-gradient(
-    #16a34a var(--progress),
-    #e8edf5 0
+    #718b59 var(--progress),
+    #d5cebd 0
   );
 }
 
 .profile-strength.excellent .strength-badge {
-  background: #dcfce7;
-  color: #15803d;
+  background: #e2ebdc;
+  color: #45633a;
 }
+
+/* MOBILE */
 
 @media (max-width: 600px) {
   .profile-strength {

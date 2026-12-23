@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Routes,
@@ -53,7 +52,7 @@ function Home() {
 
       try {
         const data = await getOpenJobs();
-        setJobs(data);
+        setJobs(data || []);
       } catch (error) {
         console.error("Error loading jobs:", error);
         setJobsError("Unable to load jobs. Please try again.");
@@ -80,11 +79,11 @@ function Home() {
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
-        .includes(search.toLowerCase());
+        .includes(search.trim().toLowerCase());
 
       const matchesLocation = (job.location || "")
         .toLowerCase()
-        .includes(location.toLowerCase());
+        .includes(location.trim().toLowerCase());
 
       const matchesCategory =
         category === "All Jobs" ||
@@ -99,6 +98,8 @@ function Home() {
   const holdJobs = 0;
 
   const scrollToJobs = () => {
+    setActiveSection("open");
+
     document.getElementById("jobs")?.scrollIntoView({
       behavior: "smooth",
     });
@@ -107,7 +108,10 @@ function Home() {
   const selectSection = (section) => {
     setActiveSection(section);
     setCategory("All Jobs");
-    scrollToJobs();
+
+    document.getElementById("jobs")?.scrollIntoView({
+      behavior: "smooth",
+    });
   };
 
   const formatPostedDate = (date) => {
@@ -138,18 +142,25 @@ function Home() {
 
   return (
     <div className="app">
+
       {/* Navigation */}
       <header className="navbar">
         <a href="#home" className="brand">
-          <span className="brand-icon">CH</span>
+          <span className="brand-icon">TB</span>
           <span>
-            Career <strong>Hub</strong>
+            Talent<strong>Bridge</strong>
           </span>
         </a>
 
         <nav className="nav-links">
           <a href="#home">Home</a>
-          <a href="#jobs">Find Jobs</a>
+
+          <a
+            href="#jobs"
+            onClick={() => setActiveSection("open")}
+          >
+            Find Jobs
+          </a>
 
           <a
             href="#jobs"
@@ -202,6 +213,7 @@ function Home() {
       </header>
 
       <main>
+
         {/* Hero Section */}
         <section className="hero" id="home">
           <div className="hero-content">
@@ -218,11 +230,14 @@ function Home() {
             <p>
               Discover exciting career opportunities, explore
               job openings and take the next step towards
-              your professional future.
+              your professional future with TalentBridge.
             </p>
 
             <div className="hero-buttons">
-              <button className="primary-btn" onClick={scrollToJobs}>
+              <button
+                className="primary-btn"
+                onClick={scrollToJobs}
+              >
                 Explore Jobs <span>→</span>
               </button>
 
@@ -233,12 +248,16 @@ function Home() {
 
             <div className="hero-stats">
               <div>
-                <strong>{openJobs.toString().padStart(2, "0")}+</strong>
+                <strong>
+                  {openJobs.toString().padStart(2, "0")}+
+                </strong>
                 <span>Active Openings</span>
               </div>
 
               <div>
-                <strong>{holdJobs.toString().padStart(2, "0")}+</strong>
+                <strong>
+                  {holdJobs.toString().padStart(2, "0")}+
+                </strong>
                 <span>Jobs on Hold</span>
               </div>
 
@@ -251,10 +270,15 @@ function Home() {
 
           <div className="hero-visual">
             <div className="visual-circle">
+
               <div className="visual-card main-visual-card">
                 <div className="visual-icon">💼</div>
+
                 <h3>Your Next Opportunity</h3>
-                <p>Find a role that matches your skills.</p>
+
+                <p>
+                  Find a role that matches your skills.
+                </p>
 
                 <div className="visual-progress">
                   <span></span>
@@ -265,6 +289,7 @@ function Home() {
 
               <div className="floating-card floating-one">
                 <span className="float-icon">✓</span>
+
                 <div>
                   <strong>Career Growth</strong>
                   <small>Start your journey</small>
@@ -273,11 +298,13 @@ function Home() {
 
               <div className="floating-card floating-two">
                 <span className="float-icon">★</span>
+
                 <div>
                   <strong>Find Your Match</strong>
                   <small>Explore opportunities</small>
                 </div>
               </div>
+
             </div>
           </div>
         </section>
@@ -286,6 +313,7 @@ function Home() {
         <section className="search-section">
           <div className="search-heading">
             <h2>Find Your Perfect Job</h2>
+
             <p>
               Search opportunities based on your skills and location.
             </p>
@@ -300,6 +328,9 @@ function Home() {
                 placeholder="Job title, company or skills"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") scrollToJobs();
+                }}
               />
             </div>
 
@@ -313,10 +344,16 @@ function Home() {
                 placeholder="Enter location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") scrollToJobs();
+                }}
               />
             </div>
 
-            <button className="search-btn" onClick={scrollToJobs}>
+            <button
+              className="search-btn"
+              onClick={scrollToJobs}
+            >
               Search Jobs
             </button>
           </div>
@@ -326,8 +363,12 @@ function Home() {
         <section className="jobs-section" id="jobs">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">CAREER OPPORTUNITIES</span>
+              <span className="eyebrow">
+                CAREER OPPORTUNITIES
+              </span>
+
               <h2>Explore Job Openings</h2>
+
               <p>
                 Discover opportunities that match your ambitions.
               </p>
@@ -376,11 +417,15 @@ function Home() {
             {loadingJobs ? (
               <div className="empty-state">
                 <h3>Loading opportunities...</h3>
-                <p>Please wait while we fetch the latest jobs.</p>
+
+                <p>
+                  Please wait while we fetch the latest jobs.
+                </p>
               </div>
             ) : jobsError ? (
               <div className="empty-state">
                 <h3>Unable to load jobs</h3>
+
                 <p>{jobsError}</p>
 
                 <button
@@ -393,31 +438,42 @@ function Home() {
             ) : activeSection === "hold" ? (
               <div className="empty-state">
                 <span>⌕</span>
+
                 <h3>No jobs currently available here</h3>
+
                 <p>
                   Held job records are not publicly displayed.
                   Please check back later.
                 </p>
               </div>
             ) : filteredJobs.length > 0 ? (
+
+              /* Premium Job Cards */
               filteredJobs.map((job) => (
                 <article className="job-card" key={job.id}>
+
                   <div className="job-card-top">
                     <div className="company-logo">
-                      {(job.company_name || "C").charAt(0).toUpperCase()}
+                      {(job.company_name || "C")
+                        .charAt(0)
+                        .toUpperCase()}
                     </div>
 
-                    <span className="status open">● Open</span>
+                    <span className="status open">
+                      ● Open
+                    </span>
                   </div>
 
                   <h3>{job.title}</h3>
 
                   <p className="company-name">
-                    {job.company_name}
+                    {job.company_name || "Company"}
                   </p>
 
                   <div className="job-meta">
-                    <span>⌖ {job.location}</span>
+                    {job.location && (
+                      <span>⌖ {job.location}</span>
+                    )}
 
                     {job.experience && (
                       <span>◷ {job.experience}</span>
@@ -426,16 +482,34 @@ function Home() {
                     {job.employment_type && (
                       <span>▣ {job.employment_type}</span>
                     )}
+
+                    {job.department && (
+                      <span>◇ {job.department}</span>
+                    )}
                   </div>
 
-                  <div className="skill-list">
-                    {(job.skills || []).map((skill, index) => (
-                      <span key={`${skill}-${index}`}>{skill}</span>
-                    ))}
-                  </div>
+                  {job.salary && (
+                    <div className="job-salary">
+                      <span>Annual Salary</span>
+                      <strong>{job.salary}</strong>
+                    </div>
+                  )}
+
+                  {Array.isArray(job.skills) &&
+                    job.skills.length > 0 && (
+                      <div className="skill-list">
+                        {job.skills.map((skill, index) => (
+                          <span key={`${skill}-${index}`}>
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
                   <div className="job-card-footer">
-                    <span>{formatPostedDate(job.created_at)}</span>
+                    <span>
+                      {formatPostedDate(job.created_at)}
+                    </span>
 
                     <button
                       onClick={() => navigate(`/jobs/${job.id}`)}
@@ -443,12 +517,16 @@ function Home() {
                       View Details →
                     </button>
                   </div>
+
                 </article>
               ))
+
             ) : (
               <div className="empty-state">
                 <span>⌕</span>
+
                 <h3>No jobs found</h3>
+
                 <p>
                   Try changing your search or category filters.
                 </p>
@@ -472,7 +550,9 @@ function Home() {
         <section className="about-section" id="about">
           <div className="about-icon">✦</div>
 
-          <span className="eyebrow">ABOUT CAREER HUB</span>
+          <span className="eyebrow">
+            ABOUT TALENTBRIDGE
+          </span>
 
           <h2>
             Building Connections.
@@ -481,12 +561,15 @@ function Home() {
           </h2>
 
           <p>
-            Career Hub brings job seekers and career opportunities
+            TalentBridge brings job seekers and career opportunities
             together in one place. Our goal is to make discovering
             and applying for opportunities simple and accessible.
           </p>
 
-          <button className="primary-btn" onClick={scrollToJobs}>
+          <button
+            className="primary-btn"
+            onClick={scrollToJobs}
+          >
             Explore Opportunities →
           </button>
         </section>
@@ -505,10 +588,14 @@ function Home() {
             </p>
           </div>
 
-          <button className="cta-btn" onClick={scrollToJobs}>
+          <button
+            className="cta-btn"
+            onClick={scrollToJobs}
+          >
             Browse Jobs →
           </button>
         </section>
+
       </main>
 
       {/* Footer */}
@@ -516,31 +603,48 @@ function Home() {
         <div className="footer-top">
           <div>
             <a href="#home" className="brand footer-brand">
-              <span className="brand-icon">CH</span>
+              <span className="brand-icon">TB</span>
+
               <span>
-                Career <strong>Hub</strong>
+                Talent<strong>Bridge</strong>
               </span>
             </a>
 
-            <p>Connecting Talent with Opportunities.</p>
+            <p>
+              Connecting Talent with Opportunities.
+            </p>
           </div>
 
           <div className="footer-links">
             <a href="#home">Home</a>
-            <a href="#jobs">Find Jobs</a>
+
+            <a
+              href="#jobs"
+              onClick={() => setActiveSection("open")}
+            >
+              Find Jobs
+            </a>
+
             <a href="#about">About Us</a>
-            <a href="mailto:careers@example.com">Contact Us</a>
+
+            <a href="mailto:tejashwinivijay48@gmail.com">
+              Contact Us
+            </a>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} Career Hub. All rights reserved.
+            © {new Date().getFullYear()} TalentBridge.
+            All rights reserved.
           </span>
 
-          <span>Connecting Talent with Opportunities.</span>
+          <span>
+            Connecting Talent with Opportunities.
+          </span>
         </div>
       </footer>
+
     </div>
   );
 }
@@ -562,17 +666,26 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <Routes>
+
+      {/* Home */}
       <Route path="/" element={<Home />} />
 
+      {/* Authentication */}
       <Route path="/register" element={<Register />} />
 
       <Route path="/login" element={<Login />} />
 
-      {/* Job Details Route */}
-      <Route path="/jobs/:id" element={<JobDetails />} />
+      {/* Job Details */}
+      <Route
+        path="/jobs/:id"
+        element={<JobDetails />}
+      />
 
-      {/* Apply for Job Route */}
-      <Route path="/apply/:id" element={<ApplyJob />} />
+      {/* Apply for Job */}
+      <Route
+        path="/apply/:id"
+        element={<ApplyJob />}
+      />
 
       {/* Candidate Dashboard */}
       <Route
@@ -614,7 +727,7 @@ function App() {
         }
       />
 
-      {/* HR Admin Route */}
+      {/* HR Admin Dashboard */}
       <Route
         path="/admin"
         element={
@@ -624,7 +737,7 @@ function App() {
         }
       />
 
-      {/* Admin Interviews Route */}
+      {/* Admin Interviews */}
       <Route
         path="/admin/interviews"
         element={
@@ -633,6 +746,7 @@ function App() {
           </AdminRoute>
         }
       />
+
     </Routes>
   );
 }
