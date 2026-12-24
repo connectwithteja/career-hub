@@ -10,7 +10,7 @@ import {
   submitApplication,
 } from "../services/applicationService";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../Context/AuthContext";
 
 import "./ApplyJob.css";
 
