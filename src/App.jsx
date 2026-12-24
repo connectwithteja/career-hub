@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Routes,
@@ -22,6 +23,7 @@ import NotificationBell from "./components/NotificationBell";
 
 import { useAuth } from "./Context/AuthContext";
 import { getOpenJobs } from "./services/jobService";
+import { checkIsAdmin } from "./services/adminService";
 
 import "./App.css";
 
@@ -142,7 +144,6 @@ function Home() {
 
   return (
     <div className="app">
-
       {/* Navigation */}
       <header className="navbar">
         <a href="#home" className="brand">
@@ -213,7 +214,6 @@ function Home() {
       </header>
 
       <main>
-
         {/* Hero Section */}
         <section className="hero" id="home">
           <div className="hero-content">
@@ -270,7 +270,6 @@ function Home() {
 
           <div className="hero-visual">
             <div className="visual-circle">
-
               <div className="visual-card main-visual-card">
                 <div className="visual-icon">💼</div>
 
@@ -304,7 +303,6 @@ function Home() {
                   <small>Explore opportunities</small>
                 </div>
               </div>
-
             </div>
           </div>
         </section>
@@ -447,11 +445,8 @@ function Home() {
                 </p>
               </div>
             ) : filteredJobs.length > 0 ? (
-
-              /* Premium Job Cards */
               filteredJobs.map((job) => (
                 <article className="job-card" key={job.id}>
-
                   <div className="job-card-top">
                     <div className="company-logo">
                       {(job.company_name || "C")
@@ -517,10 +512,8 @@ function Home() {
                       View Details →
                     </button>
                   </div>
-
                 </article>
               ))
-
             ) : (
               <div className="empty-state">
                 <span>⌕</span>
@@ -595,7 +588,6 @@ function Home() {
             Browse Jobs →
           </button>
         </section>
-
       </main>
 
       {/* Footer */}
@@ -644,20 +636,72 @@ function Home() {
           </span>
         </div>
       </footer>
-
     </div>
   );
 }
 
+/*
+  Candidate-only route protection.
+  Admin accounts are redirected to the HR dashboard.
+*/
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
 
-  if (loading) {
+  const [roleStatus, setRoleStatus] = useState("checking");
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkRole() {
+      if (loading) return;
+
+      if (!user) {
+        setRoleStatus("candidate");
+        return;
+      }
+
+      setRoleStatus("checking");
+
+      try {
+        const isAdmin = await checkIsAdmin();
+
+        if (active) {
+          setRoleStatus(isAdmin ? "admin" : "candidate");
+        }
+      } catch (error) {
+        console.error("Unable to verify user role:", error);
+
+        if (active) {
+          setRoleStatus("error");
+        }
+      }
+    }
+
+    checkRole();
+
+    return () => {
+      active = false;
+    };
+  }, [user, loading]);
+
+  if (loading || roleStatus === "checking") {
     return <div>Checking authentication...</div>;
   }
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (roleStatus === "error") {
+    return (
+      <div>
+        Unable to verify your account permissions. Please try again.
+      </div>
+    );
+  }
+
+  if (roleStatus === "admin") {
+    return <Navigate to="/admin" replace />;
   }
 
   return children;
@@ -666,25 +710,27 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <Routes>
-
       {/* Home */}
       <Route path="/" element={<Home />} />
 
       {/* Authentication */}
       <Route path="/register" element={<Register />} />
-
       <Route path="/login" element={<Login />} />
 
-      {/* Job Details */}
+      {/* Public Job Details */}
       <Route
         path="/jobs/:id"
         element={<JobDetails />}
       />
 
-      {/* Apply for Job */}
+      {/* Candidate Job Application */}
       <Route
         path="/apply/:id"
-        element={<ApplyJob />}
+        element={
+          <ProtectedRoute>
+            <ApplyJob />
+          </ProtectedRoute>
+        }
       />
 
       {/* Candidate Dashboard */}
@@ -746,7 +792,6 @@ function App() {
           </AdminRoute>
         }
       />
-
     </Routes>
   );
 }

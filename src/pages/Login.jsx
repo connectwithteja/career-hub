@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
+import { checkIsAdmin } from "../services/adminService";
 import "./Auth.css";
 
 function Login() {
@@ -20,7 +21,14 @@ function Login() {
 
     try {
       await login(email.trim(), password);
-      navigate("/");
+
+      const isAdmin = await checkIsAdmin();
+
+      if (isAdmin) {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     } catch (err) {
       setError(err.message || "Login failed. Please try again.");
     } finally {
