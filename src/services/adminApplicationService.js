@@ -1,7 +1,7 @@
 
 import { supabase } from "../supabase";
 
-// Retrieve all candidate applications
+// Retrieve all applications with candidate experience
 export async function getAllApplications() {
   const { data, error } = await supabase
     .from("applications")
@@ -16,6 +16,7 @@ export async function getAllApplications() {
       cover_letter,
       status,
       applied_at,
+      experience,
       jobs (
         title,
         company_name,
@@ -27,7 +28,51 @@ export async function getAllApplications() {
 
   if (error) throw error;
 
-  return data || [];
+  const applications = data || [];
+
+  if (applications.length === 0) return [];
+
+  const candidateIds = [
+    ...new Set(
+      applications
+        .map((application) => application.candidate_id)
+        .filter(Boolean)
+    ),
+  ];
+
+  if (candidateIds.length === 0) return applications;
+
+  const { data: profiles, error: profileError } = await supabase
+    .from("candidate_profiles")
+    .select("id, total_experience, relevant_experience")
+    .in("id", candidateIds);
+
+  if (profileError) throw profileError;
+
+  const profileMap = new Map(
+    (profiles || []).map((profile) => [
+      profile.id,
+      profile,
+    ])
+  );
+
+  return applications.map((application) => {
+    const candidateProfile = profileMap.get(
+      application.candidate_id
+    );
+
+    return {
+      ...application,
+
+      total_experience:
+        candidateProfile?.total_experience ??
+        application.experience ??
+        null,
+
+      relevant_experience:
+        candidateProfile?.relevant_experience ?? null,
+    };
+  });
 }
 
 // Retrieve a candidate's complete profile
@@ -47,6 +92,8 @@ export async function getApplicationCandidateProfile(candidateId) {
       professional_summary,
       skills,
       education,
+      total_experience,
+      relevant_experience,
       work_experience,
       resume_path,
       profile_picture_path

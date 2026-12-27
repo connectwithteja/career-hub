@@ -26,7 +26,28 @@ function formatStatus(status) {
   return status.replaceAll("_", " ");
 }
 
-export default function AdminApplications() {
+function parseExperience(value) {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const match = String(value).match(/\d+(\.\d+)?/);
+
+  return match ? Number(match[0]) : null;
+}
+
+function displayExperience(value) {
+  const years = parseExperience(value);
+
+  if (years === null) return "Not provided";
+
+  return `${years} ${years === 1 ? "Year" : "Years"}`;
+}
+
+export default function AdminApplications({
+  selectedJobId = null,
+  onClearJobFilter = () => {},
+}) {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
@@ -55,6 +76,7 @@ export default function AdminApplications() {
       const data = await getAllApplications();
       setApplications(data);
     } catch (err) {
+      console.error(err);
       setError(err.message || "Unable to load applications.");
     } finally {
       setLoading(false);
@@ -65,57 +87,144 @@ export default function AdminApplications() {
     loadApplications();
   }, []);
 
+  // Applications belonging to the selected job
+  const jobApplications = useMemo(() => {
+    if (!selectedJobId) return applications;
+
+    return applications.filter(
+      (application) =>
+        String(application.job_id) === String(selectedJobId)
+    );
+  }, [applications, selectedJobId]);
+
   // Application statistics
   const applicationStats = [
     {
       label: "Total Applications",
-      value: applications.length,
+      value: jobApplications.length,
+      status: "all",
     },
     {
       label: "Submitted",
-      value: applications.filter((app) => app.status === "submitted").length,
+      value: jobApplications.filter(
+        (app) => app.status === "submitted"
+      ).length,
+      status: "submitted",
     },
     {
       label: "Under Review",
-      value: applications.filter((app) => app.status === "under_review").length,
+      value: jobApplications.filter(
+        (app) => app.status === "under_review"
+      ).length,
+      status: "under_review",
     },
     {
       label: "Shortlisted",
-      value: applications.filter((app) => app.status === "shortlisted").length,
+      value: jobApplications.filter(
+        (app) => app.status === "shortlisted"
+      ).length,
+      status: "shortlisted",
     },
     {
       label: "Interviews Scheduled",
-      value: applications.filter(
+      value: jobApplications.filter(
         (app) => app.status === "interview_scheduled"
       ).length,
+      status: "interview_scheduled",
     },
     {
       label: "Selected",
-      value: applications.filter((app) => app.status === "selected").length,
+      value: jobApplications.filter(
+        (app) => app.status === "selected"
+      ).length,
+      status: "selected",
     },
     {
       label: "Rejected",
-      value: applications.filter((app) => app.status === "rejected").length,
+      value: jobApplications.filter(
+        (app) => app.status === "rejected"
+      ).length,
+      status: "rejected",
+    },
+    {
+      label: "Withdrawn",
+      value: jobApplications.filter(
+        (app) => app.status === "withdrawn"
+      ).length,
+      status: "withdrawn",
     },
   ];
 
-  // Search and filter applications
+  // Clicking a statistics card filters the applications
+  function handleStatClick(status) {
+    setStatusFilter(status);
+    setError("");
+    setSuccess("");
+
+    setTimeout(() => {
+      document.getElementById("application-results")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
+  }
+
+  function handleStatKeyDown(e, status) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleStatClick(status);
+    }
+  }
+
+  // Search by candidate name, email, job title or experience
   const filteredApplications = useMemo(() => {
     const search = searchTerm.trim().toLowerCase();
 
-    return applications.filter((application) => {
-      const matchesSearch =
-        !search ||
-        (application.full_name || "").toLowerCase().includes(search) ||
-        (application.email || "").toLowerCase().includes(search) ||
-        (application.jobs?.title || "").toLowerCase().includes(search);
+    const experienceMatch = search.match(
+      /^(\d+(?:\.\d+)?)\s*\+?\s*(?:yoe|years?|yrs?)$/
+    );
+
+    const minimumExperience = experienceMatch
+      ? Number(experienceMatch[1])
+      : null;
+
+    return jobApplications.filter((application) => {
+      const totalExperience = parseExperience(
+        application.total_experience
+      );
+
+      let matchesSearch = true;
+
+      if (minimumExperience !== null) {
+        matchesSearch =
+          totalExperience !== null &&
+          totalExperience >= minimumExperience;
+      } else if (search) {
+        matchesSearch =
+          (application.full_name || "")
+            .toLowerCase()
+            .includes(search) ||
+          (application.email || "")
+            .toLowerCase()
+            .includes(search) ||
+          (application.jobs?.title || "")
+            .toLowerCase()
+            .includes(search) ||
+          String(application.total_experience || "")
+            .toLowerCase()
+            .includes(search) ||
+          String(application.relevant_experience || "")
+            .toLowerCase()
+            .includes(search);
+      }
 
       const matchesStatus =
-        statusFilter === "all" || application.status === statusFilter;
+        statusFilter === "all" ||
+        application.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
-  }, [applications, searchTerm, statusFilter]);
+  }, [jobApplications, searchTerm, statusFilter]);
 
   function resetFilters() {
     setSearchTerm("");
@@ -167,7 +276,9 @@ export default function AdminApplications() {
       setError("");
 
       const candidateProfile =
-        await getApplicationCandidateProfile(application.candidate_id);
+        await getApplicationCandidateProfile(
+          application.candidate_id
+        );
 
       setProfile(candidateProfile);
     } catch (err) {
@@ -247,16 +358,19 @@ export default function AdminApplications() {
 
   return (
     <>
-      <section className="admin-panel">
+      <section className="admin-panel" id="manage-applications">
         <div className="admin-panel-heading">
           <div>
             <h2>Manage Applications</h2>
             <p>
-              Review candidates and update application statuses.
+              {selectedJobId
+                ? "Review candidates who applied for the selected job."
+                : "Review candidates and update application statuses."}
             </p>
           </div>
 
           <button
+            type="button"
             className="admin-refresh-btn"
             onClick={loadApplications}
             disabled={loading}
@@ -264,6 +378,22 @@ export default function AdminApplications() {
             Refresh
           </button>
         </div>
+
+        {selectedJobId && (
+          <div className="admin-alert">
+            Showing applicants for the selected job.
+
+            <button
+              type="button"
+              onClick={() => {
+                onClearJobFilter();
+                resetFilters();
+              }}
+            >
+              Show All Applications
+            </button>
+          </div>
+        )}
 
         {error && (
           <div className="admin-alert error">{error}</div>
@@ -277,36 +407,54 @@ export default function AdminApplications() {
           <p>Loading applications...</p>
         ) : (
           <>
+            {/* Clickable Application Statistics */}
             <div className="application-stats-grid">
               {applicationStats.map((stat) => (
-                <div className="application-stat-card" key={stat.label}>
+                <div
+                  className={`application-stat-card ${
+                    statusFilter === stat.status ? "active" : ""
+                  }`}
+                  key={stat.label}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleStatClick(stat.status)}
+                  onKeyDown={(e) =>
+                    handleStatKeyDown(e, stat.status)
+                  }
+                  title={`Show ${stat.label.toLowerCase()}`}
+                  aria-pressed={statusFilter === stat.status}
+                >
                   <h3>{stat.value}</h3>
                   <p>{stat.label}</p>
                 </div>
               ))}
             </div>
 
-            {applications.length === 0 ? (
+            {jobApplications.length === 0 ? (
               <div className="admin-empty">
                 <h3>No applications found</h3>
+                <p>No candidates have applied for this job yet.</p>
               </div>
             ) : (
               <>
-                {/* Search and Filters */}
                 <div className="application-filters">
                   <div className="application-search">
                     <input
                       type="text"
-                      placeholder="Search candidate name, email or job title..."
+                      placeholder="Search name, email or experience (e.g. 2 yoe)..."
                       value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onChange={(e) =>
+                        setSearchTerm(e.target.value)
+                      }
                     />
                   </div>
 
                   <div className="application-status-filter">
                     <select
                       value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
+                      onChange={(e) =>
+                        setStatusFilter(e.target.value)
+                      }
                       aria-label="Filter applications by status"
                     >
                       <option value="all">All Statuses</option>
@@ -328,232 +476,267 @@ export default function AdminApplications() {
                   </button>
                 </div>
 
-                <p className="application-results-count">
-                  Showing <strong>{filteredApplications.length}</strong> of{" "}
-                  <strong>{applications.length}</strong> applications
-                </p>
+                <div id="application-results">
+                  <p className="application-results-count">
+                    Showing{" "}
+                    <strong>{filteredApplications.length}</strong> of{" "}
+                    <strong>{jobApplications.length}</strong> applications
+                  </p>
 
-                {filteredApplications.length === 0 ? (
-                  <div className="admin-empty">
-                    <h3>No matching applications</h3>
-                    <p>Try changing your search or status filter.</p>
-                    <button
-                      type="button"
-                      className="application-reset-btn"
-                      onClick={resetFilters}
-                    >
-                      Clear Filters
-                    </button>
-                  </div>
-                ) : (
-                  <div className="admin-table-wrapper">
-                    <table className="admin-table">
-                      <thead>
-                        <tr>
-                          <th>Candidate</th>
-                          <th>Job</th>
-                          <th>Applied Date</th>
-                          <th>Resume</th>
-                          <th>Cover Letter</th>
-                          <th>Status</th>
-                          <th>Profile</th>
-                          <th>Admin Notes</th>
-                        </tr>
-                      </thead>
+                  {filteredApplications.length === 0 ? (
+                    <div className="admin-empty">
+                      <h3>No matching applications</h3>
+                      <p>
+                        Try changing your search or status filter.
+                      </p>
 
-                      <tbody>
-                        {filteredApplications.map((application) => (
-                          <Fragment key={application.id}>
-                            <tr>
-                              <td>
-                                <strong>{application.full_name}</strong>
-                                <small>{application.email}</small>
-                                <small>
-                                  {application.phone || "No phone"}
-                                </small>
-                              </td>
+                      <button
+                        type="button"
+                        className="application-reset-btn"
+                        onClick={resetFilters}
+                      >
+                        Clear Filters
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="admin-table-wrapper">
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <th>Candidate</th>
+                            <th>Experience</th>
+                            <th>Job</th>
+                            <th>Applied Date</th>
+                            <th>Resume</th>
+                            <th>Cover Letter</th>
+                            <th>Status</th>
+                            <th>Profile</th>
+                            <th>Admin Notes</th>
+                          </tr>
+                        </thead>
 
-                              <td>
-                                <strong>
-                                  {application.jobs?.title || "Job"}
-                                </strong>
-                                <small>
-                                  {application.jobs?.company_name}
-                                </small>
-                              </td>
+                        <tbody>
+                          {filteredApplications.map((application) => (
+                            <Fragment key={application.id}>
+                              <tr>
+                                <td>
+                                  <strong>
+                                    {application.full_name}
+                                  </strong>
+                                  <small>{application.email}</small>
+                                  <small>
+                                    {application.phone || "No phone"}
+                                  </small>
+                                </td>
 
-                              <td>
-                                {application.applied_at
-                                  ? new Date(
-                                      application.applied_at
-                                    ).toLocaleDateString()
-                                  : "-"}
-                              </td>
+                                <td>
+                                  <strong>
+                                    {displayExperience(
+                                      application.total_experience
+                                    )}
+                                  </strong>
+                                  <small>
+                                    Relevant:{" "}
+                                    {displayExperience(
+                                      application.relevant_experience
+                                    )}
+                                  </small>
+                                </td>
 
-                              <td>
-                                {!application.resume_path ? (
-                                  "No resume"
-                                ) : resumeLinks[application.id] ? (
-                                  <a
-                                    href={resumeLinks[application.id]}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                  >
-                                    Open Resume
-                                  </a>
-                                ) : (
-                                  <button
-                                    onClick={() =>
-                                      handleResume(
+                                <td>
+                                  <strong>
+                                    {application.jobs?.title || "Job"}
+                                  </strong>
+                                  <small>
+                                    {application.jobs?.company_name}
+                                  </small>
+                                </td>
+
+                                <td>
+                                  {application.applied_at
+                                    ? new Date(
+                                        application.applied_at
+                                      ).toLocaleDateString()
+                                    : "-"}
+                                </td>
+
+                                <td>
+                                  {!application.resume_path ? (
+                                    "No resume"
+                                  ) : resumeLinks[application.id] ? (
+                                    <a
+                                      href={resumeLinks[application.id]}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      Open Resume
+                                    </a>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleResume(
+                                          application.id,
+                                          application.resume_path
+                                        )
+                                      }
+                                    >
+                                      Get Resume Link
+                                    </button>
+                                  )}
+                                </td>
+
+                                <td>
+                                  {application.cover_letter ? (
+                                    <details>
+                                      <summary>View Letter</summary>
+                                      <p>
+                                        {application.cover_letter}
+                                      </p>
+                                    </details>
+                                  ) : (
+                                    "Not provided"
+                                  )}
+                                </td>
+
+                                <td>
+                                  <select
+                                    aria-label="Application status"
+                                    value={application.status}
+                                    disabled={
+                                      savingId === application.id
+                                    }
+                                    onChange={(e) =>
+                                      handleStatusChange(
                                         application.id,
-                                        application.resume_path
+                                        e.target.value
                                       )
                                     }
                                   >
-                                    Get Resume Link
+                                    {statuses.map((status) => (
+                                      <option
+                                        key={status}
+                                        value={status}
+                                      >
+                                        {formatStatus(status)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </td>
+
+                                <td>
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      profileLoadingId === application.id
+                                    }
+                                    onClick={() =>
+                                      handleViewProfile(application)
+                                    }
+                                  >
+                                    {profileLoadingId === application.id
+                                      ? "Loading..."
+                                      : "View Profile"}
                                   </button>
-                                )}
-                              </td>
+                                </td>
 
-                              <td>
-                                {application.cover_letter ? (
-                                  <details>
-                                    <summary>View Letter</summary>
-                                    <p>{application.cover_letter}</p>
-                                  </details>
-                                ) : (
-                                  "Not provided"
-                                )}
-                              </td>
-
-                              <td>
-                                <select
-                                  aria-label="Application status"
-                                  value={application.status}
-                                  disabled={savingId === application.id}
-                                  onChange={(e) =>
-                                    handleStatusChange(
-                                      application.id,
-                                      e.target.value
-                                    )
-                                  }
-                                >
-                                  {statuses.map((status) => (
-                                    <option key={status} value={status}>
-                                      {formatStatus(status)}
-                                    </option>
-                                  ))}
-                                </select>
-                              </td>
-
-                              <td>
-                                <button
-                                  type="button"
-                                  disabled={
-                                    profileLoadingId === application.id
-                                  }
-                                  onClick={() =>
-                                    handleViewProfile(application)
-                                  }
-                                >
-                                  {profileLoadingId === application.id
-                                    ? "Loading..."
-                                    : "View Profile"}
-                                </button>
-                              </td>
-
-                              <td>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    toggleNotes(application.id)
-                                  }
-                                >
-                                  {openNotesId === application.id
-                                    ? "Hide Notes"
-                                    : "View / Add Notes"}
-                                </button>
-                              </td>
-                            </tr>
-
-                            {openNotesId === application.id && (
-                              <tr>
-                                <td colSpan="8">
-                                  <div className="admin-notes-panel">
-                                    <h3>
-                                      Admin Notes — {application.full_name}
-                                    </h3>
-
-                                    <div className="admin-field">
-                                      <label>
-                                        Write a private recruitment note
-                                      </label>
-
-                                      <textarea
-                                        rows="3"
-                                        value={
-                                          noteDrafts[application.id] || ""
-                                        }
-                                        onChange={(e) =>
-                                          handleNoteChange(
-                                            application.id,
-                                            e.target.value
-                                          )
-                                        }
-                                        placeholder="Example: Candidate has strong SQL skills. Schedule technical interview."
-                                      />
-                                    </div>
-
-                                    <button
-                                      type="button"
-                                      className="admin-submit-btn"
-                                      disabled={
-                                        savingNoteId === application.id
-                                      }
-                                      onClick={() =>
-                                        handleAddNote(application.id)
-                                      }
-                                    >
-                                      {savingNoteId === application.id
-                                        ? "Saving..."
-                                        : "Add Note"}
-                                    </button>
-
-                                    <div className="admin-notes-list">
-                                      <h4>Previous Notes</h4>
-
-                                      {notesLoadingId === application.id ? (
-                                        <p>Loading notes...</p>
-                                      ) : (notes[application.id] || []).length === 0 ? (
-                                        <p>No notes added yet.</p>
-                                      ) : (
-                                        notes[application.id].map((item) => (
-                                          <div
-                                            className="admin-note-item"
-                                            key={item.id}
-                                          >
-                                            <p>{item.note}</p>
-
-                                            <small>
-                                              Added on{" "}
-                                              {new Date(
-                                                item.created_at
-                                              ).toLocaleString()}
-                                            </small>
-                                          </div>
-                                        ))
-                                      )}
-                                    </div>
-                                  </div>
+                                <td>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      toggleNotes(application.id)
+                                    }
+                                  >
+                                    {openNotesId === application.id
+                                      ? "Hide Notes"
+                                      : "View / Add Notes"}
+                                  </button>
                                 </td>
                               </tr>
-                            )}
-                          </Fragment>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+
+                              {openNotesId === application.id && (
+                                <tr>
+                                  <td colSpan="9">
+                                    <div className="admin-notes-panel">
+                                      <h3>
+                                        Admin Notes —{" "}
+                                        {application.full_name}
+                                      </h3>
+
+                                      <div className="admin-field">
+                                        <label>
+                                          Write a private recruitment note
+                                        </label>
+
+                                        <textarea
+                                          rows="3"
+                                          value={
+                                            noteDrafts[application.id] || ""
+                                          }
+                                          onChange={(e) =>
+                                            handleNoteChange(
+                                              application.id,
+                                              e.target.value
+                                            )
+                                          }
+                                          placeholder="Example: Candidate has strong SQL skills. Schedule technical interview."
+                                        />
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        className="admin-submit-btn"
+                                        disabled={
+                                          savingNoteId === application.id
+                                        }
+                                        onClick={() =>
+                                          handleAddNote(application.id)
+                                        }
+                                      >
+                                        {savingNoteId === application.id
+                                          ? "Saving..."
+                                          : "Add Note"}
+                                      </button>
+
+                                      <div className="admin-notes-list">
+                                        <h4>Previous Notes</h4>
+
+                                        {notesLoadingId === application.id ? (
+                                          <p>Loading notes...</p>
+                                        ) : (notes[application.id] || [])
+                                            .length === 0 ? (
+                                          <p>No notes added yet.</p>
+                                        ) : (
+                                          notes[application.id].map(
+                                            (item) => (
+                                              <div
+                                                className="admin-note-item"
+                                                key={item.id}
+                                              >
+                                                <p>{item.note}</p>
+
+                                                <small>
+                                                  Added on{" "}
+                                                  {new Date(
+                                                    item.created_at
+                                                  ).toLocaleString()}
+                                                </small>
+                                              </div>
+                                            )
+                                          )
+                                        )}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </>
             )}
           </>

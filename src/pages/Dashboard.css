@@ -549,3 +549,52 @@
     width: 100%;
   }
 }
+
+/* =====================================
+   TALENTBRIDGE - PREMIUM FORM SELECT
+===================================== */
+
+.dashboard-card form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 42px 13px 15px;
+  margin: 8px 0 20px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: #f7f5ef;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ad8622' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  border: 1px solid #d4c69f;
+  border-radius: 8px;
+  color: #101b30;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.dashboard-card form select:hover {
+  border-color: #ad8622;
+  background-color: #fffdf7;
+}
+
+.dashboard-card form select:focus {
+  border-color: #d4af37;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.dashboard-card form select option {
+  padding: 12px;
+  background: #ffffff;
+  color: #101b30;
+  font-size: 14px;
+}
+
+.dashboard-card form select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

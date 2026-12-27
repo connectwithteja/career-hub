@@ -2170,3 +2170,117 @@
     padding: 10px 14px;
   }
 }
+
+/* ========================================
+   TALENTBRIDGE - MOBILE NAVIGATION FIX
+======================================== */
+
+@media (max-width: 600px) {
+  .app .navbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 12px;
+    padding: 12px 3%;
+    flex-wrap: unset;
+  }
+
+  .app .navbar .brand {
+    min-width: 0;
+    font-size: 17px;
+    gap: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .app .navbar .brand-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .app .navbar .nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .app .navbar .nav-actions button {
+    white-space: nowrap;
+    padding: 6px 8px;
+    font-size: 10px;
+    border-radius: 6px;
+  }
+
+  .app .navbar .nav-links {
+    grid-column: 1 / -1;
+    order: initial;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 18px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 4px 0;
+    scrollbar-width: none;
+  }
+
+  .app .navbar .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app .navbar .nav-links a {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+}
+
+/* Extra-small mobile screens */
+@media (max-width: 360px) {
+  .app .navbar {
+    column-gap: 5px;
+    padding-left: 2%;
+    padding-right: 2%;
+  }
+
+  .app .navbar .brand {
+    font-size: 15px;
+    gap: 4px;
+  }
+
+  .app .navbar .brand-icon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .app .navbar .nav-actions {
+    gap: 3px;
+  }
+
+  .app .navbar .nav-actions button {
+    padding: 5px 6px;
+    font-size: 9px;
+  }
+}
+.job-title-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.job-title-link:hover {
+  color: #d4af37;
+}

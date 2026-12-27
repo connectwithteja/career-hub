@@ -709,3 +709,84 @@
     padding: 12px 10px;
   }
 }
+.admin-brand {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.admin-brand:hover {
+  opacity: 0.9;
+}
+
+/* Clickable HR dashboard statistic cards */
+.admin-stat-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-3px);
+}
+
+.admin-stat-card:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 4px;
+}
+
+/* Manage jobs action buttons */
+.admin-job-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Manage jobs section scroll spacing */
+#manage-jobs {
+  scroll-margin-top: 25px;
+}
+
+.admin-job-title-link {
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #d4af37;
+  font-size: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-job-title-link:hover {
+  color: #ad8622;
+  text-decoration: underline;
+}
+
+/* Clickable Application Statistics */
+
+.application-stat-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.application-stat-card:hover {
+  transform: translateY(-3px);
+  border-color: #d4af37;
+}
+
+.application-stat-card:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 3px;
+}
+
+.application-stat-card.active {
+  border: 2px solid #d4af37;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15);
+}
+
+#application-results {
+  scroll-margin-top: 30px;
+}

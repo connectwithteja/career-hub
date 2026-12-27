@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 
 import {
@@ -21,18 +22,18 @@ const initialForm = {
   employment_type: "Full-time",
   work_mode: "On-site",
   experience: "",
-  salary: "",
   openings: 1,
   description: "",
   responsibilities: "",
   requirements: "",
   skills: "",
   status: "open",
-  last_date_to_apply: "",
 };
 
 export default function AdminDashboard() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [jobs, setJobs] = useState([]);
   const [form, setForm] = useState(initialForm);
@@ -43,13 +44,36 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const [jobStatusFilter, setJobStatusFilter] = useState("all");
+
+  // Selected job for viewing its applicants
+  const [selectedJobId, setSelectedJobId] = useState(null);
+
+  // Automatically filter applicants when a job is selected from the homepage.
+  useEffect(() => {
+    const jobId = searchParams.get("jobId");
+
+    if (!jobId) return;
+
+    setSelectedJobId(jobId);
+
+    const scrollTimer = setTimeout(() => {
+      document.getElementById("manage-applications")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 500);
+
+    return () => clearTimeout(scrollTimer);
+  }, [searchParams]);
+
   async function loadJobs() {
     try {
       setLoading(true);
       setError("");
 
       const data = await getAllJobs();
-      setJobs(data);
+      setJobs(data || []);
     } catch (err) {
       console.error(err);
       setError("Unable to load jobs. Please check your permissions.");
@@ -87,7 +111,9 @@ export default function AdminDashboard() {
       !form.location.trim() ||
       !form.description.trim()
     ) {
-      setError("Please fill in the job title, location and description.");
+      setError(
+        "Please fill in the job title, location and description."
+      );
       return;
     }
 
@@ -102,10 +128,12 @@ export default function AdminDashboard() {
         .split(",")
         .map((skill) => skill.trim())
         .filter(Boolean),
-      last_date_to_apply: form.last_date_to_apply || null,
     };
 
     delete jobData.created_by;
+    delete jobData.salary;
+    delete jobData.annual_salary;
+    delete jobData.last_date_to_apply;
 
     try {
       setSaving(true);
@@ -139,7 +167,6 @@ export default function AdminDashboard() {
       employment_type: job.employment_type || "Full-time",
       work_mode: job.work_mode || "On-site",
       experience: job.experience || "",
-      salary: job.salary || "",
       openings: job.openings || 1,
       description: job.description || "",
       responsibilities: job.responsibilities || "",
@@ -148,7 +175,6 @@ export default function AdminDashboard() {
         ? job.skills.join(", ")
         : "",
       status: job.status || "open",
-      last_date_to_apply: job.last_date_to_apply || "",
     });
 
     window.scrollTo({
@@ -185,6 +211,10 @@ export default function AdminDashboard() {
 
       await deleteJob(job.id);
 
+      if (String(selectedJobId) === String(job.id)) {
+        setSelectedJobId(null);
+      }
+
       setSuccess("Job deleted successfully.");
       await loadJobs();
     } catch (err) {
@@ -203,20 +233,74 @@ export default function AdminDashboard() {
     }
   }
 
-  const openCount = jobs.filter((job) => job.status === "open").length;
-  const holdCount = jobs.filter((job) => job.status === "hold").length;
-  const closedCount = jobs.filter((job) => job.status === "closed").length;
+  // Dashboard statistics
+  const openCount = jobs.filter(
+    (job) => job.status === "open"
+  ).length;
+
+  const holdCount = jobs.filter(
+    (job) => job.status === "hold"
+  ).length;
+
+  const closedCount = jobs.filter(
+    (job) => job.status === "closed"
+  ).length;
+
+  // Navigate to the relevant pages or filtered job list
+  function openHomePage() {
+    navigate("/");
+  }
+
+  function openAvailableJobs() {
+    navigate("/#jobs");
+  }
+
+  function showJobsByStatus(status) {
+    setJobStatusFilter(status);
+
+    setTimeout(() => {
+      document.getElementById("manage-jobs")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
+  }
+
+  // Show applicants for the selected job
+  function showJobApplicants(job) {
+    setSelectedJobId(job.id);
+
+    setTimeout(() => {
+      document.getElementById("manage-applications")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 150);
+  }
+
+  function handleStatKeyDown(e, action) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      action();
+    }
+  }
+
+  // Filter jobs in the HR job management table
+  const filteredAdminJobs =
+    jobStatusFilter === "all"
+      ? jobs
+      : jobs.filter((job) => job.status === jobStatusFilter);
 
   return (
     <div className="admin-page">
       <header className="admin-header">
-        <div className="admin-brand">
+        <a href="/" className="admin-brand">
           <span className="brand-icon">TB</span>
           <div>
             <h2>TalentBridge</h2>
             <p>HR Administration</p>
           </div>
-        </div>
+        </a>
 
         <div className="admin-user">
           <span>{user?.email}</span>
@@ -233,35 +317,78 @@ export default function AdminDashboard() {
           </div>
         </div>
 
+        {/* Dashboard Statistics */}
         <section className="admin-stats">
-          <div className="admin-stat-card">
+          <div
+            className="admin-stat-card"
+            role="button"
+            tabIndex={0}
+            onClick={openHomePage}
+            onKeyDown={(e) => handleStatKeyDown(e, openHomePage)}
+            title="Go to TalentBridge home page"
+          >
             <span>Total Jobs</span>
             <strong>{jobs.length}</strong>
           </div>
 
-          <div className="admin-stat-card">
+          <div
+            className="admin-stat-card"
+            role="button"
+            tabIndex={0}
+            onClick={openAvailableJobs}
+            onKeyDown={(e) =>
+              handleStatKeyDown(e, openAvailableJobs)
+            }
+            title="View available jobs"
+          >
             <span>Open Jobs</span>
             <strong>{openCount}</strong>
           </div>
 
-          <div className="admin-stat-card">
+          <div
+            className="admin-stat-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => showJobsByStatus("hold")}
+            onKeyDown={(e) =>
+              handleStatKeyDown(e, () => showJobsByStatus("hold"))
+            }
+            title="View jobs on hold"
+          >
             <span>Jobs on Hold</span>
             <strong>{holdCount}</strong>
           </div>
 
-          <div className="admin-stat-card">
+          <div
+            className="admin-stat-card"
+            role="button"
+            tabIndex={0}
+            onClick={() => showJobsByStatus("closed")}
+            onKeyDown={(e) =>
+              handleStatKeyDown(e, () => showJobsByStatus("closed"))
+            }
+            title="View closed jobs"
+          >
             <span>Closed Jobs</span>
             <strong>{closedCount}</strong>
           </div>
         </section>
 
-        {error && <div className="admin-alert error">{error}</div>}
-        {success && <div className="admin-alert success">{success}</div>}
+        {error && (
+          <div className="admin-alert error">{error}</div>
+        )}
 
+        {success && (
+          <div className="admin-alert success">{success}</div>
+        )}
+
+        {/* Post or Edit Job */}
         <section className="admin-panel">
           <div className="admin-panel-heading">
             <div>
-              <h2>{editingId ? "Edit Job" : "Post a New Job"}</h2>
+              <h2>
+                {editingId ? "Edit Job" : "Post a New Job"}
+              </h2>
               <p>Enter the details of the job opportunity.</p>
             </div>
 
@@ -365,16 +492,6 @@ export default function AdminDashboard() {
               </div>
 
               <div className="admin-field">
-                <label>Salary</label>
-                <input
-                  name="salary"
-                  value={form.salary}
-                  onChange={handleChange}
-                  placeholder="e.g. ₹3-5 LPA"
-                />
-              </div>
-
-              <div className="admin-field">
                 <label>Number of Openings</label>
                 <input
                   type="number"
@@ -383,16 +500,6 @@ export default function AdminDashboard() {
                   value={form.openings}
                   onChange={handleChange}
                   required
-                />
-              </div>
-
-              <div className="admin-field">
-                <label>Last Date to Apply</label>
-                <input
-                  type="date"
-                  name="last_date_to_apply"
-                  value={form.last_date_to_apply}
-                  onChange={handleChange}
                 />
               </div>
 
@@ -478,28 +585,52 @@ export default function AdminDashboard() {
           </form>
         </section>
 
-        <section className="admin-panel">
+        {/* Manage Job Postings */}
+        <section className="admin-panel" id="manage-jobs">
           <div className="admin-panel-heading">
             <div>
               <h2>Manage Job Postings</h2>
-              <p>View and manage all recruitment openings.</p>
+              <p>
+                {jobStatusFilter === "all"
+                  ? "View and manage all recruitment openings."
+                  : `Showing ${
+                      jobStatusFilter === "hold"
+                        ? "jobs on hold"
+                        : jobStatusFilter === "closed"
+                        ? "closed jobs"
+                        : "open jobs"
+                    }.`}
+              </p>
             </div>
 
-            <button
-              className="admin-refresh-btn"
-              onClick={loadJobs}
-              disabled={loading}
-            >
-              Refresh
-            </button>
+            <div className="admin-job-list-actions">
+              {jobStatusFilter !== "all" && (
+                <button
+                  type="button"
+                  className="admin-refresh-btn"
+                  onClick={() => setJobStatusFilter("all")}
+                >
+                  Show All Jobs
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="admin-refresh-btn"
+                onClick={loadJobs}
+                disabled={loading}
+              >
+                Refresh
+              </button>
+            </div>
           </div>
 
           {loading ? (
             <p>Loading jobs...</p>
-          ) : jobs.length === 0 ? (
+          ) : filteredAdminJobs.length === 0 ? (
             <div className="admin-empty">
-              <h3>No job postings yet</h3>
-              <p>Use the form above to publish your first job.</p>
+              <h3>No matching job postings</h3>
+              <p>No jobs found for this status.</p>
             </div>
           ) : (
             <div className="admin-table-wrapper">
@@ -516,10 +647,18 @@ export default function AdminDashboard() {
                 </thead>
 
                 <tbody>
-                  {jobs.map((job) => (
+                  {filteredAdminJobs.map((job) => (
                     <tr key={job.id}>
                       <td>
-                        <strong>{job.title}</strong>
+                        <button
+                          type="button"
+                          className="admin-job-title-link"
+                          onClick={() => showJobApplicants(job)}
+                          title="View candidates who applied for this job"
+                        >
+                          {job.title}
+                        </button>
+
                         <small>{job.company_name}</small>
                       </td>
 
@@ -528,7 +667,9 @@ export default function AdminDashboard() {
                       <td>{job.openings}</td>
 
                       <td>
-                        <span className={`admin-status ${job.status}`}>
+                        <span
+                          className={`admin-status ${job.status}`}
+                        >
                           {job.status}
                         </span>
                       </td>
@@ -541,13 +682,17 @@ export default function AdminDashboard() {
 
                           {job.status === "open" ? (
                             <button
-                              onClick={() => handleStatusChange(job, "hold")}
+                              onClick={() =>
+                                handleStatusChange(job, "hold")
+                              }
                             >
                               Hold
                             </button>
                           ) : (
                             <button
-                              onClick={() => handleStatusChange(job, "open")}
+                              onClick={() =>
+                                handleStatusChange(job, "open")
+                              }
                             >
                               Reopen
                             </button>
@@ -569,7 +714,14 @@ export default function AdminDashboard() {
           )}
         </section>
 
-        <AdminApplications />
+        {/* Manage Applications */}
+        <AdminApplications
+          selectedJobId={selectedJobId}
+          onClearJobFilter={() => {
+            setSelectedJobId(null);
+            setSearchParams({}, { replace: true });
+          }}
+        />
       </main>
     </div>
   );

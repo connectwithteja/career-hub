@@ -29,6 +29,14 @@ function Dashboard() {
     skills: "",
     education: "",
     work_experience: "",
+    total_experience: "",
+    relevant_experience: "",
+    current_ctc: "",
+    expected_ctc: "",
+    notice_period: "",
+    last_working_day: "",
+    preferred_location: "",
+    current_location: "",
   });
 
   const [saving, setSaving] = useState(false);
@@ -54,7 +62,15 @@ function Dashboard() {
             skills,
             education,
             work_experience,
-            profile_picture_path
+            profile_picture_path,
+            total_experience,
+            relevant_experience,
+            current_ctc,
+            expected_ctc,
+            notice_period,
+            last_working_day,
+            preferred_location,
+            current_location
           `)
           .eq("id", user.id)
           .single();
@@ -84,6 +100,14 @@ function Dashboard() {
         : "",
       education: profile?.education || "",
       work_experience: profile?.work_experience || "",
+      total_experience: profile?.total_experience ?? "",
+      relevant_experience: profile?.relevant_experience ?? "",
+      current_ctc: profile?.current_ctc ?? "",
+      expected_ctc: profile?.expected_ctc ?? "",
+      notice_period: profile?.notice_period || "",
+      last_working_day: profile?.last_working_day || "",
+      preferred_location: profile?.preferred_location || "",
+      current_location: profile?.current_location || "",
     });
 
     setError("");
@@ -128,6 +152,36 @@ function Dashboard() {
           skills: skillsArray,
           education: form.education.trim(),
           work_experience: form.work_experience.trim(),
+
+          total_experience:
+            form.total_experience === ""
+              ? null
+              : Number(form.total_experience),
+
+          relevant_experience:
+            form.relevant_experience === ""
+              ? null
+              : Number(form.relevant_experience),
+
+          current_ctc:
+            form.current_ctc === ""
+              ? null
+              : Number(form.current_ctc),
+
+          expected_ctc:
+            form.expected_ctc === ""
+              ? null
+              : Number(form.expected_ctc),
+
+          notice_period: form.notice_period || null,
+
+          last_working_day:
+            form.notice_period === "Serving Notice"
+              ? form.last_working_day || null
+              : null,
+
+          preferred_location: form.preferred_location.trim(),
+          current_location: form.current_location.trim(),
         })
         .eq("id", user.id)
         .select(`
@@ -140,7 +194,15 @@ function Dashboard() {
           skills,
           education,
           work_experience,
-          profile_picture_path
+          profile_picture_path,
+          total_experience,
+          relevant_experience,
+          current_ctc,
+          expected_ctc,
+          notice_period,
+          last_working_day,
+          preferred_location,
+          current_location
         `)
         .single();
 
@@ -268,6 +330,8 @@ function Dashboard() {
 
           {editing ? (
             <form onSubmit={handleProfileUpdate}>
+              <h3>Personal Information</h3>
+
               <label>Full Name</label>
               <input
                 type="text"
@@ -294,14 +358,108 @@ function Dashboard() {
                 placeholder="Enter your phone number"
               />
 
-              <label>Location</label>
+              <label>Current Location</label>
+              <input
+                type="text"
+                name="current_location"
+                value={form.current_location}
+                onChange={handleChange}
+                placeholder="Example: Bengaluru"
+              />
+
+              <label>Preferred Location</label>
+              <input
+                type="text"
+                name="preferred_location"
+                value={form.preferred_location}
+                onChange={handleChange}
+                placeholder="Example: Bengaluru, Pune, Hyderabad"
+              />
+
+              <label>Location (Additional)</label>
               <input
                 type="text"
                 name="location"
                 value={form.location}
                 onChange={handleChange}
-                placeholder="Enter your city or location"
+                placeholder="Enter your location"
               />
+
+              <h3>Professional Information</h3>
+
+              <label>Total Experience (Years)</label>
+              <input
+                type="number"
+                name="total_experience"
+                value={form.total_experience}
+                onChange={handleChange}
+                placeholder="Example: 3.5"
+                min="0"
+                max="99"
+                step="0.1"
+              />
+
+              <label>Relevant Experience (Years)</label>
+              <input
+                type="number"
+                name="relevant_experience"
+                value={form.relevant_experience}
+                onChange={handleChange}
+                placeholder="Example: 2.5"
+                min="0"
+                max="99"
+                step="0.1"
+              />
+
+              <label>Current CTC (LPA)</label>
+              <input
+                type="number"
+                name="current_ctc"
+                value={form.current_ctc}
+                onChange={handleChange}
+                placeholder="Example: 4.5"
+                min="0"
+                step="0.01"
+              />
+
+              <label>Expected CTC (LPA)</label>
+              <input
+                type="number"
+                name="expected_ctc"
+                value={form.expected_ctc}
+                onChange={handleChange}
+                placeholder="Example: 7.5"
+                min="0"
+                step="0.01"
+              />
+
+              <label>Notice Period</label>
+              <select
+                name="notice_period"
+                value={form.notice_period}
+                onChange={handleChange}
+              >
+                <option value="">Select Notice Period</option>
+                <option value="Immediate">Immediate</option>
+                <option value="15 Days">15 Days</option>
+                <option value="30 Days">30 Days</option>
+                <option value="45 Days">45 Days</option>
+                <option value="60 Days">60 Days</option>
+                <option value="90 Days">90 Days</option>
+                <option value="Serving Notice">Serving Notice</option>
+              </select>
+
+              {form.notice_period === "Serving Notice" && (
+                <>
+                  <label>Last Working Day</label>
+                  <input
+                    type="date"
+                    name="last_working_day"
+                    value={form.last_working_day}
+                    onChange={handleChange}
+                  />
+                </>
+              )}
 
               <label>Professional Summary</label>
               <textarea
@@ -382,6 +540,66 @@ function Dashboard() {
                   <span>Phone Number</span>
                   <strong>{profile.phone || "Not provided"}</strong>
                 </div>
+
+                <div>
+                  <span>Current Location</span>
+                  <strong>{profile.current_location || "Not provided"}</strong>
+                </div>
+
+                <div>
+                  <span>Preferred Location</span>
+                  <strong>{profile.preferred_location || "Not provided"}</strong>
+                </div>
+
+                <div>
+                  <span>Total Experience</span>
+                  <strong>
+                    {profile.total_experience != null
+                      ? `${profile.total_experience} Years`
+                      : "Not provided"}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Relevant Experience</span>
+                  <strong>
+                    {profile.relevant_experience != null
+                      ? `${profile.relevant_experience} Years`
+                      : "Not provided"}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Current CTC</span>
+                  <strong>
+                    {profile.current_ctc != null
+                      ? `${profile.current_ctc} LPA`
+                      : "Not provided"}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Expected CTC</span>
+                  <strong>
+                    {profile.expected_ctc != null
+                      ? `${profile.expected_ctc} LPA`
+                      : "Not provided"}
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Notice Period</span>
+                  <strong>{profile.notice_period || "Not provided"}</strong>
+                </div>
+
+                {profile.notice_period === "Serving Notice" && (
+                  <div>
+                    <span>Last Working Day</span>
+                    <strong>
+                      {profile.last_working_day || "Not provided"}
+                    </strong>
+                  </div>
+                )}
 
                 <div>
                   <span>Location</span>

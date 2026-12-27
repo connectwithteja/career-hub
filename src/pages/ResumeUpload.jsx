@@ -20,10 +20,16 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
     if (!selectedFile) return;
 
-    if (
-      selectedFile.type !== "application/pdf" ||
-      !selectedFile.name.toLowerCase().endsWith(".pdf")
-    ) {
+    // Mobile browsers may return an empty MIME type.
+    const fileName = selectedFile.name || "";
+    const isPdf =
+      fileName.toLowerCase().endsWith(".pdf") &&
+      (
+        selectedFile.type === "application/pdf" ||
+        selectedFile.type === ""
+      );
+
+    if (!isPdf) {
       setError("Please select a valid PDF file.");
       e.target.value = "";
       return;
@@ -52,10 +58,11 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
     setResumeUrl("");
 
     const oldPath = profile?.resume_path || null;
-    const newPath = `${user.id}/${crypto.randomUUID()}.pdf`;
 
     try {
-      // Upload the new resume to private storage
+      const newPath = `${user.id}/${crypto.randomUUID()}.pdf`;
+
+      // Upload the new resume to private storage.
       const { error: uploadError } = await supabase.storage
         .from("candidate-resumes")
         .upload(newPath, file, {
@@ -65,14 +72,13 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
       if (uploadError) throw uploadError;
 
-      // Save the new file path in the candidate profile
+      // Save the new file path in the candidate profile.
       const { error: updateError } = await supabase
         .from("candidate_profiles")
         .update({ resume_path: newPath })
         .eq("id", user.id);
 
       if (updateError) {
-        // Remove the new file if saving its path fails
         await supabase.storage
           .from("candidate-resumes")
           .remove([newPath]);
@@ -80,21 +86,28 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
         throw updateError;
       }
 
-      // Remove the previous resume after successful replacement
+      // Remove the previous resume after successful replacement.
       if (oldPath && oldPath !== newPath) {
         const { error: deleteError } = await supabase.storage
           .from("candidate-resumes")
           .remove([oldPath]);
 
         if (deleteError) {
-          console.error("Old resume cleanup failed:", deleteError.message);
+          console.error(
+            "Old resume cleanup failed:",
+            deleteError.message
+          );
         }
       }
 
       onResumeUpdated(newPath);
       setFile(null);
       setSuccess("Your resume was uploaded successfully!");
+
+      const input = document.getElementById("resume-file");
+      if (input) input.value = "";
     } catch (err) {
+      console.error("Resume upload error:", err);
       setError(err.message || "Resume upload failed.");
     } finally {
       setUploading(false);
@@ -117,6 +130,7 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
       setResumeUrl(data.signedUrl);
     } catch (err) {
+      console.error("Resume viewing error:", err);
       setError(err.message || "Unable to open your resume.");
     } finally {
       setViewing(false);
@@ -143,6 +157,7 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
       {profile?.resume_path ? (
         <div className="resume-current">
           <span className="resume-file-icon">PDF</span>
+
           <div>
             <strong>Resume uploaded</strong>
             <p>Your resume is stored securely.</p>

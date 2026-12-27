@@ -22,7 +22,7 @@ import AdminRoute from "./components/AdminRoute";
 import NotificationBell from "./components/NotificationBell";
 
 import { useAuth } from "./Context/AuthContext";
-import { getOpenJobs } from "./services/jobService";
+import { getPublicJobs } from "./services/jobService";
 import { checkIsAdmin } from "./services/adminService";
 
 import "./App.css";
@@ -47,13 +47,47 @@ function Home() {
   const [loadingJobs, setLoadingJobs] = useState(true);
   const [jobsError, setJobsError] = useState("");
 
+  // Identify whether the logged-in user is an admin.
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function verifyAdmin() {
+      if (!user) {
+        setIsAdmin(false);
+        return;
+      }
+
+      try {
+        const adminStatus = await checkIsAdmin();
+
+        if (active) {
+          setIsAdmin(adminStatus);
+        }
+      } catch (error) {
+        console.error("Unable to verify admin status:", error);
+
+        if (active) {
+          setIsAdmin(false);
+        }
+      }
+    }
+
+    verifyAdmin();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
   useEffect(() => {
     async function loadJobs() {
       setLoadingJobs(true);
       setJobsError("");
 
       try {
-        const data = await getOpenJobs();
+        const data = await getPublicJobs();
         setJobs(data || []);
       } catch (error) {
         console.error("Error loading jobs:", error);
@@ -66,8 +100,38 @@ function Home() {
     loadJobs();
   }, []);
 
+  const openJobsList = useMemo(
+    () => jobs.filter((job) => job.status === "open"),
+    [jobs]
+  );
+
+  const holdJobsList = useMemo(
+    () => jobs.filter((job) => job.status === "hold"),
+    [jobs]
+  );
+
+  const closedJobsList = useMemo(
+    () => jobs.filter((job) => job.status === "closed"),
+    [jobs]
+  );
+
+  const openJobs = openJobsList.length;
+  const holdJobs = holdJobsList.length;
+  const closedJobs = closedJobsList.length;
+
+  const sectionJobs = useMemo(() => {
+    if (activeSection === "hold") return holdJobsList;
+    if (activeSection === "closed") return closedJobsList;
+    return openJobsList;
+  }, [
+    activeSection,
+    openJobsList,
+    holdJobsList,
+    closedJobsList,
+  ]);
+
   const filteredJobs = useMemo(() => {
-    return jobs.filter((job) => {
+    return sectionJobs.filter((job) => {
       const jobSkills = Array.isArray(job.skills)
         ? job.skills.join(" ")
         : "";
@@ -88,19 +152,24 @@ function Home() {
         .includes(location.trim().toLowerCase());
 
       const matchesCategory =
+        activeSection !== "open" ||
         category === "All Jobs" ||
         (job.department || "").toLowerCase() ===
           category.toLowerCase();
 
       return matchesSearch && matchesLocation && matchesCategory;
     });
-  }, [jobs, search, location, category]);
-
-  const openJobs = jobs.length;
-  const holdJobs = 0;
+  }, [
+    sectionJobs,
+    search,
+    location,
+    category,
+    activeSection,
+  ]);
 
   const scrollToJobs = () => {
     setActiveSection("open");
+    setCategory("All Jobs");
 
     document.getElementById("jobs")?.scrollIntoView({
       behavior: "smooth",
@@ -132,6 +201,18 @@ function Home() {
     })}`;
   };
 
+  // Admin: open Manage Applications filtered by this job.
+  // Candidate/public visitor: open the job details page.
+  const handleJobTitleClick = (job) => {
+    if (isAdmin) {
+      navigate(
+        `/admin?section=applications&jobId=${encodeURIComponent(job.id)}`
+      );
+    } else {
+      navigate(`/jobs/${job.id}`);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -142,9 +223,28 @@ function Home() {
     }
   };
 
+  const clearFilters = () => {
+    setSearch("");
+    setLocation("");
+    setCategory("All Jobs");
+  };
+
+  const sectionTitle =
+    activeSection === "hold"
+      ? "Jobs on Hold"
+      : activeSection === "closed"
+      ? "Closed Jobs"
+      : "Explore Job Openings";
+
+  const sectionDescription =
+    activeSection === "hold"
+      ? "These opportunities are temporarily paused."
+      : activeSection === "closed"
+      ? "Explore previously advertised opportunities."
+      : "Discover opportunities that match your ambitions.";
+
   return (
     <div className="app">
-      {/* Navigation */}
       <header className="navbar">
         <a href="#home" className="brand">
           <span className="brand-icon">TB</span>
@@ -156,18 +256,16 @@ function Home() {
         <nav className="nav-links">
           <a href="#home">Home</a>
 
-          <a
-            href="#jobs"
-            onClick={() => setActiveSection("open")}
-          >
+          <a href="#jobs" onClick={() => selectSection("open")}>
             Find Jobs
           </a>
 
-          <a
-            href="#jobs"
-            onClick={() => setActiveSection("hold")}
-          >
+          <a href="#jobs" onClick={() => selectSection("hold")}>
             Jobs on Hold
+          </a>
+
+          <a href="#jobs" onClick={() => selectSection("closed")}>
+            Closed Jobs
           </a>
 
           <a href="#about">About Us</a>
@@ -181,15 +279,14 @@ function Home() {
 
               <button
                 className="login-btn"
-                onClick={() => navigate("/dashboard")}
+                onClick={() =>
+                  navigate(isAdmin ? "/admin" : "/dashboard")
+                }
               >
-                My Dashboard
+                {isAdmin ? "HR Dashboard" : "My Dashboard"}
               </button>
 
-              <button
-                className="signup-btn"
-                onClick={handleLogout}
-              >
+              <button className="signup-btn" onClick={handleLogout}>
                 Logout
               </button>
             </>
@@ -214,7 +311,6 @@ function Home() {
       </header>
 
       <main>
-        {/* Hero Section */}
         <section className="hero" id="home">
           <div className="hero-content">
             <span className="eyebrow">
@@ -234,10 +330,7 @@ function Home() {
             </p>
 
             <div className="hero-buttons">
-              <button
-                className="primary-btn"
-                onClick={scrollToJobs}
-              >
+              <button className="primary-btn" onClick={scrollToJobs}>
                 Explore Jobs <span>→</span>
               </button>
 
@@ -248,22 +341,18 @@ function Home() {
 
             <div className="hero-stats">
               <div>
-                <strong>
-                  {openJobs.toString().padStart(2, "0")}+
-                </strong>
+                <strong>{openJobs.toString().padStart(2, "0")}+</strong>
                 <span>Active Openings</span>
               </div>
 
               <div>
-                <strong>
-                  {holdJobs.toString().padStart(2, "0")}+
-                </strong>
+                <strong>{holdJobs.toString().padStart(2, "0")}+</strong>
                 <span>Jobs on Hold</span>
               </div>
 
               <div>
-                <strong>100%</strong>
-                <span>Career Focused</span>
+                <strong>{closedJobs.toString().padStart(2, "0")}+</strong>
+                <span>Closed Jobs</span>
               </div>
             </div>
           </div>
@@ -272,12 +361,8 @@ function Home() {
             <div className="visual-circle">
               <div className="visual-card main-visual-card">
                 <div className="visual-icon">💼</div>
-
                 <h3>Your Next Opportunity</h3>
-
-                <p>
-                  Find a role that matches your skills.
-                </p>
+                <p>Find a role that matches your skills.</p>
 
                 <div className="visual-progress">
                   <span></span>
@@ -288,7 +373,6 @@ function Home() {
 
               <div className="floating-card floating-one">
                 <span className="float-icon">✓</span>
-
                 <div>
                   <strong>Career Growth</strong>
                   <small>Start your journey</small>
@@ -297,7 +381,6 @@ function Home() {
 
               <div className="floating-card floating-two">
                 <span className="float-icon">★</span>
-
                 <div>
                   <strong>Find Your Match</strong>
                   <small>Explore opportunities</small>
@@ -307,11 +390,9 @@ function Home() {
           </div>
         </section>
 
-        {/* Search Section */}
         <section className="search-section">
           <div className="search-heading">
             <h2>Find Your Perfect Job</h2>
-
             <p>
               Search opportunities based on your skills and location.
             </p>
@@ -320,14 +401,17 @@ function Home() {
           <div className="search-box">
             <div className="search-field">
               <span>⌕</span>
-
               <input
                 type="text"
                 placeholder="Job title, company or skills"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") scrollToJobs();
+                  if (e.key === "Enter") {
+                    document.getElementById("jobs")?.scrollIntoView({
+                      behavior: "smooth",
+                    });
+                  }
                 }}
               />
             </div>
@@ -336,60 +420,63 @@ function Home() {
 
             <div className="search-field">
               <span>⌖</span>
-
               <input
                 type="text"
                 placeholder="Enter location"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") scrollToJobs();
+                  if (e.key === "Enter") {
+                    document.getElementById("jobs")?.scrollIntoView({
+                      behavior: "smooth",
+                    });
+                  }
                 }}
               />
             </div>
 
             <button
               className="search-btn"
-              onClick={scrollToJobs}
+              onClick={() =>
+                document.getElementById("jobs")?.scrollIntoView({
+                  behavior: "smooth",
+                })
+              }
             >
               Search Jobs
             </button>
           </div>
         </section>
 
-        {/* Jobs Section */}
         <section className="jobs-section" id="jobs">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">
-                CAREER OPPORTUNITIES
-              </span>
-
-              <h2>Explore Job Openings</h2>
-
-              <p>
-                Discover opportunities that match your ambitions.
-              </p>
+              <span className="eyebrow">CAREER OPPORTUNITIES</span>
+              <h2>{sectionTitle}</h2>
+              <p>{sectionDescription}</p>
             </div>
           </div>
 
           <div className="job-tabs">
             <button
-              className={
-                activeSection === "open" ? "tab active" : "tab"
-              }
+              className={activeSection === "open" ? "tab active" : "tab"}
               onClick={() => selectSection("open")}
             >
               Available Jobs <span>{openJobs}</span>
             </button>
 
             <button
-              className={
-                activeSection === "hold" ? "tab active" : "tab"
-              }
+              className={activeSection === "hold" ? "tab active" : "tab"}
               onClick={() => selectSection("hold")}
             >
               Jobs on Hold <span>{holdJobs}</span>
+            </button>
+
+            <button
+              className={activeSection === "closed" ? "tab active" : "tab"}
+              onClick={() => selectSection("closed")}
+            >
+              Closed Jobs <span>{closedJobs}</span>
             </button>
           </div>
 
@@ -415,15 +502,11 @@ function Home() {
             {loadingJobs ? (
               <div className="empty-state">
                 <h3>Loading opportunities...</h3>
-
-                <p>
-                  Please wait while we fetch the latest jobs.
-                </p>
+                <p>Please wait while we fetch the latest jobs.</p>
               </div>
             ) : jobsError ? (
               <div className="empty-state">
                 <h3>Unable to load jobs</h3>
-
                 <p>{jobsError}</p>
 
                 <button
@@ -432,17 +515,6 @@ function Home() {
                 >
                   Try Again
                 </button>
-              </div>
-            ) : activeSection === "hold" ? (
-              <div className="empty-state">
-                <span>⌕</span>
-
-                <h3>No jobs currently available here</h3>
-
-                <p>
-                  Held job records are not publicly displayed.
-                  Please check back later.
-                </p>
               </div>
             ) : filteredJobs.length > 0 ? (
               filteredJobs.map((job) => (
@@ -454,33 +526,42 @@ function Home() {
                         .toUpperCase()}
                     </div>
 
-                    <span className="status open">
-                      ● Open
+                    <span className={`status ${job.status}`}>
+                      ●{" "}
+                      {job.status === "open"
+                        ? "Open"
+                        : job.status === "hold"
+                        ? "On Hold"
+                        : "Closed"}
                     </span>
                   </div>
 
-                  <h3>{job.title}</h3>
+                  <h3>
+                    <button
+                      type="button"
+                      className="job-title-link"
+                      onClick={() => handleJobTitleClick(job)}
+                      title={
+                        isAdmin
+                          ? "View candidates who applied for this job"
+                          : "View job details"
+                      }
+                    >
+                      {job.title}
+                    </button>
+                  </h3>
 
                   <p className="company-name">
                     {job.company_name || "Company"}
                   </p>
 
                   <div className="job-meta">
-                    {job.location && (
-                      <span>⌖ {job.location}</span>
-                    )}
-
-                    {job.experience && (
-                      <span>◷ {job.experience}</span>
-                    )}
-
+                    {job.location && <span>⌖ {job.location}</span>}
+                    {job.experience && <span>◷ {job.experience}</span>}
                     {job.employment_type && (
                       <span>▣ {job.employment_type}</span>
                     )}
-
-                    {job.department && (
-                      <span>◇ {job.department}</span>
-                    )}
+                    {job.department && <span>◇ {job.department}</span>}
                   </div>
 
                   {job.salary && (
@@ -490,27 +571,24 @@ function Home() {
                     </div>
                   )}
 
-                  {Array.isArray(job.skills) &&
-                    job.skills.length > 0 && (
-                      <div className="skill-list">
-                        {job.skills.map((skill, index) => (
-                          <span key={`${skill}-${index}`}>
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                  {Array.isArray(job.skills) && job.skills.length > 0 && (
+                    <div className="skill-list">
+                      {job.skills.map((skill, index) => (
+                        <span key={`${skill}-${index}`}>{skill}</span>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="job-card-footer">
-                    <span>
-                      {formatPostedDate(job.created_at)}
-                    </span>
+                    <span>{formatPostedDate(job.created_at)}</span>
 
-                    <button
-                      onClick={() => navigate(`/jobs/${job.id}`)}
-                    >
-                      View Details →
-                    </button>
+                    {!isAdmin && job.status !== "open" && (
+                      <span className="job-unavailable-label">
+                        {job.status === "hold"
+                          ? "Temporarily On Hold"
+                          : "Applications Closed"}
+                      </span>
+                    )}
                   </div>
                 </article>
               ))
@@ -518,34 +596,38 @@ function Home() {
               <div className="empty-state">
                 <span>⌕</span>
 
-                <h3>No jobs found</h3>
+                <h3>
+                  {activeSection === "hold"
+                    ? "No jobs currently on hold"
+                    : activeSection === "closed"
+                    ? "No closed jobs available"
+                    : "No jobs found"}
+                </h3>
 
                 <p>
-                  Try changing your search or category filters.
+                  {activeSection === "hold"
+                    ? "There are currently no paused opportunities. Please check back later."
+                    : activeSection === "closed"
+                    ? "There are currently no closed job postings."
+                    : "Try changing your search or category filters."}
                 </p>
 
-                <button
-                  className="secondary-btn"
-                  onClick={() => {
-                    setSearch("");
-                    setLocation("");
-                    setCategory("All Jobs");
-                  }}
-                >
-                  Clear Filters
-                </button>
+                {(search || location || category !== "All Jobs") && (
+                  <button
+                    className="secondary-btn"
+                    onClick={clearFilters}
+                  >
+                    Clear Filters
+                  </button>
+                )}
               </div>
             )}
           </div>
         </section>
 
-        {/* About Section */}
         <section className="about-section" id="about">
           <div className="about-icon">✦</div>
-
-          <span className="eyebrow">
-            ABOUT TALENTBRIDGE
-          </span>
+          <span className="eyebrow">ABOUT TALENTBRIDGE</span>
 
           <h2>
             Building Connections.
@@ -559,15 +641,11 @@ function Home() {
             and applying for opportunities simple and accessible.
           </p>
 
-          <button
-            className="primary-btn"
-            onClick={scrollToJobs}
-          >
+          <button className="primary-btn" onClick={scrollToJobs}>
             Explore Opportunities →
           </button>
         </section>
 
-        {/* Call to Action */}
         <section className="cta-section">
           <div>
             <span className="eyebrow">
@@ -581,44 +659,37 @@ function Home() {
             </p>
           </div>
 
-          <button
-            className="cta-btn"
-            onClick={scrollToJobs}
-          >
+          <button className="cta-btn" onClick={scrollToJobs}>
             Browse Jobs →
           </button>
         </section>
       </main>
 
-      {/* Footer */}
       <footer className="footer" id="contact">
         <div className="footer-top">
           <div>
             <a href="#home" className="brand footer-brand">
               <span className="brand-icon">TB</span>
-
               <span>
                 Talent<strong>Bridge</strong>
               </span>
             </a>
 
-            <p>
-              Connecting Talent with Opportunities.
-            </p>
+            <p>Connecting Talent with Opportunities.</p>
           </div>
 
           <div className="footer-links">
             <a href="#home">Home</a>
-
-            <a
-              href="#jobs"
-              onClick={() => setActiveSection("open")}
-            >
+            <a href="#jobs" onClick={() => selectSection("open")}>
               Find Jobs
             </a>
-
+            <a href="#jobs" onClick={() => selectSection("hold")}>
+              Jobs on Hold
+            </a>
+            <a href="#jobs" onClick={() => selectSection("closed")}>
+              Closed Jobs
+            </a>
             <a href="#about">About Us</a>
-
             <a href="mailto:tejashwinivijay48@gmail.com">
               Contact Us
             </a>
@@ -631,22 +702,15 @@ function Home() {
             All rights reserved.
           </span>
 
-          <span>
-            Connecting Talent with Opportunities.
-          </span>
+          <span>Connecting Talent with Opportunities.</span>
         </div>
       </footer>
     </div>
   );
 }
 
-/*
-  Candidate-only route protection.
-  Admin accounts are redirected to the HR dashboard.
-*/
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
-
   const [roleStatus, setRoleStatus] = useState("checking");
 
   useEffect(() => {
@@ -710,20 +774,13 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <Routes>
-      {/* Home */}
       <Route path="/" element={<Home />} />
 
-      {/* Authentication */}
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
 
-      {/* Public Job Details */}
-      <Route
-        path="/jobs/:id"
-        element={<JobDetails />}
-      />
+      <Route path="/jobs/:id" element={<JobDetails />} />
 
-      {/* Candidate Job Application */}
       <Route
         path="/apply/:id"
         element={
@@ -733,7 +790,6 @@ function App() {
         }
       />
 
-      {/* Candidate Dashboard */}
       <Route
         path="/dashboard"
         element={
@@ -743,7 +799,6 @@ function App() {
         }
       />
 
-      {/* Candidate Applications */}
       <Route
         path="/my-applications"
         element={
@@ -753,7 +808,6 @@ function App() {
         }
       />
 
-      {/* Candidate Interviews */}
       <Route
         path="/my-interviews"
         element={
@@ -763,7 +817,6 @@ function App() {
         }
       />
 
-      {/* Candidate Notifications */}
       <Route
         path="/notifications"
         element={
@@ -773,7 +826,6 @@ function App() {
         }
       />
 
-      {/* HR Admin Dashboard */}
       <Route
         path="/admin"
         element={
@@ -783,7 +835,6 @@ function App() {
         }
       />
 
-      {/* Admin Interviews */}
       <Route
         path="/admin/interviews"
         element={
