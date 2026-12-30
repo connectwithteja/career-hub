@@ -2284,3 +2284,89 @@
 .job-title-link:hover {
   color: #d4af37;
 }
+
+
+/* ========================================
+   TALENTBRIDGE - MOBILE NAVBAR ALIGNMENT
+======================================== */
+
+@media (max-width: 600px) {
+  .app .navbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 3%;
+    box-sizing: border-box;
+  }
+
+  /* Logo stays on the left */
+  .app .navbar .brand {
+    order: 1;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 15px;
+    gap: 5px;
+  }
+
+  .app .navbar .brand-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  /* Dashboard, notification and logout stay beside logo */
+  .app .navbar .nav-actions {
+    order: 2;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-left: auto;
+    min-width: 0;
+  }
+
+  .app .navbar .nav-actions > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .app .navbar .nav-actions button {
+    padding: 6px 7px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* Navigation links occupy the second row */
+  .app .navbar .nav-links {
+    order: 3;
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    width: 100%;
+    margin: 0;
+    padding: 8px 0 5px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .app .navbar .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app .navbar .nav-links a {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+}
+

@@ -44,6 +44,37 @@ export async function getCandidateResumeUrl(resumePath) {
   return data.signedUrl;
 }
 
+// Send notification to admin after successful application
+async function notifyAdmin(applicationId) {
+  try {
+    const { data, error } = await supabase.functions.invoke(
+      "notify-admin-application",
+      {
+        body: {
+          applicationId,
+        },
+      }
+    );
+
+    if (error) {
+      console.error("Admin notification failed:", error);
+      return;
+    }
+
+    if (!data?.success) {
+      console.error(
+        "Admin notification was not successful:",
+        data?.error
+      );
+      return;
+    }
+
+    console.log("Admin application notification sent successfully.");
+  } catch (error) {
+    console.error("Admin notification error:", error);
+  }
+}
+
 // Submit a job application
 export async function submitApplication(jobId, coverLetter = "") {
   const {
@@ -107,6 +138,9 @@ export async function submitApplication(jobId, coverLetter = "") {
 
     throw error;
   }
+
+  // Notify admin only after the application is successfully saved
+  await notifyAdmin(data.id);
 
   return data;
 }

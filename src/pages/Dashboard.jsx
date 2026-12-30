@@ -57,6 +57,7 @@ function Dashboard() {
             email,
             phone,
             resume_path,
+            resume_file_name,
             location,
             professional_summary,
             skills,
@@ -189,6 +190,7 @@ function Dashboard() {
           email,
           phone,
           resume_path,
+          resume_file_name,
           location,
           professional_summary,
           skills,
@@ -643,10 +645,11 @@ function Dashboard() {
         <ResumeUpload
           user={user}
           profile={profile}
-          onResumeUpdated={(resumePath) =>
+          onResumeUpdated={(resumePath, fileName) =>
             setProfile((current) => ({
               ...current,
               resume_path: resumePath,
+              resume_file_name: fileName,
             }))
           }
         />

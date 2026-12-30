@@ -63,12 +63,10 @@ export async function getAllApplications() {
 
     return {
       ...application,
-
       total_experience:
         candidateProfile?.total_experience ??
         application.experience ??
         null,
-
       relevant_experience:
         candidateProfile?.relevant_experience ?? null,
     };
@@ -107,10 +105,7 @@ export async function getApplicationCandidateProfile(candidateId) {
 }
 
 // Update an application's recruitment status
-export async function updateApplicationStatus(
-  applicationId,
-  status
-) {
+export async function updateApplicationStatus(applicationId, status) {
   const allowedStatuses = [
     "submitted",
     "under_review",
@@ -140,15 +135,20 @@ export async function updateApplicationStatus(
   return data;
 }
 
-// Generate a temporary URL for viewing a candidate's resume
+// Generate a temporary URL for viewing or downloading a candidate's resume
 export async function getApplicationResumeUrl(resumePath) {
   if (!resumePath) {
     throw new Error("No resume is available for this application.");
   }
 
+  const extension = resumePath.split(".").pop().toLowerCase();
+  const isWordDocument = ["doc", "docx"].includes(extension);
+
   const { data, error } = await supabase.storage
     .from("candidate-resumes")
-    .createSignedUrl(resumePath, 3600);
+    .createSignedUrl(resumePath, 3600, {
+      download: isWordDocument,
+    });
 
   if (error) throw error;
 

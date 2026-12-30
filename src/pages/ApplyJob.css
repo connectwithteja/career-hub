@@ -25,15 +25,26 @@
 }
 
 .apply-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
   color: #f7f5ef;
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.5px;
   text-decoration: none;
 }
 
-.apply-brand::first-letter {
-  color: #d4af37;
+.apply-brand-mark {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #e8cc72, #ad8622);
+  border-radius: 8px;
+  color: #101b30;
+  font-size: 15px;
+  font-weight: 900;
 }
 
 .apply-dashboard-link {
@@ -55,7 +66,9 @@
 /* MAIN CONTAINER */
 
 .apply-container {
+  width: 100%;
   max-width: 920px;
+  box-sizing: border-box;
   margin: 40px auto;
   padding: 0 22px 55px;
 }
@@ -96,10 +109,11 @@
 }
 
 .apply-heading p {
+  max-width: 650px;
   margin: 0;
   color: #687386;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* JOB SUMMARY */
@@ -107,7 +121,7 @@
 .apply-job-summary {
   position: relative;
   overflow: hidden;
-  padding: 28px 30px;
+  padding: 27px 30px;
   margin-bottom: 28px;
   background: linear-gradient(135deg, #101b30, #1c2d48);
   border: 1px solid #ad8622;
@@ -116,24 +130,62 @@
   box-shadow: 0 8px 22px rgba(16, 27, 48, 0.12);
 }
 
+.apply-job-summary::after {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  right: -75px;
+  top: -105px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.apply-job-summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.apply-summary-label {
+  color: #e8cc72;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.apply-job-badge {
+  padding: 6px 11px;
+  color: #e8cc72;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .apply-job-summary h2 {
   margin: 0 0 9px;
   color: #f7f5ef;
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 800;
+  overflow-wrap: anywhere;
 }
 
-.apply-job-summary p {
+.apply-job-summary .apply-company-name {
   margin: 0 0 20px;
   color: #e8cc72;
   font-size: 16px;
   font-weight: 600;
 }
 
-.apply-job-summary div {
+.apply-job-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 22px;
+  gap: 12px 25px;
   color: #e5e7eb;
   font-size: 14px;
 }
@@ -142,31 +194,53 @@
 
 .apply-form {
   padding: 34px;
-  background: #ffffff;
+  background: #fffefa;
   border: 1px solid #e7dfc9;
   border-radius: 13px;
   box-shadow: 0 8px 28px rgba(16, 27, 48, 0.07);
 }
 
-.apply-form > h2 {
-  position: relative;
-  margin: 0 0 28px;
-  padding-bottom: 15px;
-  color: #101b30;
-  font-size: 22px;
-  font-weight: 800;
-  border-bottom: 1px solid #eee7d7;
+/* SECTION HEADINGS */
+
+.apply-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 27px;
 }
 
-.apply-form > h2::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 65px;
-  height: 3px;
-  background: #d4af37;
-  border-radius: 3px;
+.apply-section-number {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: #101b30;
+  background: #f0e6c8;
+  border: 1px solid #d4af37;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.apply-section-heading h2 {
+  margin: 0 0 5px;
+  color: #101b30;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.apply-section-heading p {
+  margin: 0;
+  color: #7b8493;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.apply-divider {
+  height: 1px;
+  margin: 31px 0;
+  background: #eee7d7;
 }
 
 /* CANDIDATE INFORMATION */
@@ -208,30 +282,68 @@
 /* RESUME SECTION */
 
 .apply-resume-section {
-  margin-top: 32px;
-  padding: 23px;
+  padding: 22px;
   background: #f7f5ef;
   border: 1px solid #e6dcc3;
   border-radius: 10px;
 }
 
-.apply-resume-section h3 {
-  margin: 0 0 15px;
+.apply-resume-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 17px;
+  background: #fffefa;
+  border: 1px solid #e4d8b9;
+  border-radius: 9px;
+}
+
+.apply-resume-icon {
+  width: 45px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #f0e6c8;
+  border: 1px solid #d4af37;
+  border-radius: 7px;
+  color: #8b6a18;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.apply-resume-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.apply-resume-details strong {
   color: #101b30;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.apply-resume-details span {
+  color: #7b8493;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .apply-resume-link {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 11px 16px;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 10px 14px;
   color: #101b30;
   background: #f0e6c8;
   border: 1px solid #d4af37;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
   text-decoration: none;
   transition: 0.2s ease;
@@ -250,12 +362,24 @@
   line-height: 1.6;
 }
 
-.apply-resume-section > a:not(.apply-resume-link) {
-  display: inline-block;
-  margin-top: 12px;
-  color: #8b6a18;
+.apply-resume-missing {
+  padding: 16px;
+  background: #fffefa;
+  border: 1px dashed #c7a64a;
+  border-radius: 8px;
+}
+
+.apply-resume-missing p {
+  margin: 0 0 10px;
+  color: #9b332b;
   font-size: 14px;
   font-weight: 700;
+}
+
+.apply-resume-missing a {
+  color: #8b6a18;
+  font-size: 13px;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -265,7 +389,6 @@
   display: flex;
   flex-direction: column;
   gap: 11px;
-  margin-top: 32px;
 }
 
 .apply-cover-letter textarea {
@@ -279,7 +402,7 @@
   color: #26344b;
   font-family: inherit;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.7;
   resize: vertical;
   outline: none;
   transition: 0.2s ease;
@@ -365,7 +488,23 @@
   margin: 14px 0 0;
   color: #818998;
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+/* FOOTER */
+
+.apply-footer {
+  min-height: 65px;
+  padding: 15px 7%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #101b30;
+  border-top: 2px solid #d4af37;
+  color: #c5cbd5;
+  font-size: 12px;
 }
 
 /* LOADING / UNAVAILABLE MESSAGE */
@@ -374,7 +513,7 @@
   max-width: 600px;
   margin: 100px auto;
   padding: 30px;
-  background: #ffffff;
+  background: #fffefa;
   border: 1px solid #e7dfc9;
   border-radius: 12px;
   color: #26344b;
@@ -421,7 +560,14 @@
   }
 
   .apply-brand {
-    font-size: 21px;
+    gap: 8px;
+    font-size: 20px;
+  }
+
+  .apply-brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
   }
 
   .apply-dashboard-link {
@@ -461,24 +607,42 @@
     font-size: 20px;
   }
 
-  .apply-job-summary p {
+  .apply-job-summary .apply-company-name {
     font-size: 14px;
   }
 
-  .apply-job-summary div {
+  .apply-job-meta {
     flex-direction: column;
     gap: 10px;
     font-size: 13px;
   }
 
   .apply-form {
-    padding: 21px 17px;
+    padding: 22px 17px;
     border-radius: 10px;
   }
 
-  .apply-form > h2 {
-    font-size: 19px;
-    margin-bottom: 23px;
+  .apply-section-heading {
+    gap: 11px;
+    margin-bottom: 22px;
+  }
+
+  .apply-section-number {
+    width: 37px;
+    height: 37px;
+    font-size: 12px;
+  }
+
+  .apply-section-heading h2 {
+    font-size: 17px;
+  }
+
+  .apply-section-heading p {
+    font-size: 12px;
+  }
+
+  .apply-divider {
+    margin: 25px 0;
   }
 
   .apply-form-grid {
@@ -492,16 +656,27 @@
   }
 
   .apply-resume-section {
-    margin-top: 25px;
-    padding: 18px 15px;
+    padding: 15px 12px;
   }
 
-  .apply-resume-section h3 {
-    font-size: 16px;
+  .apply-resume-card {
+    flex-wrap: wrap;
+    gap: 11px;
+    padding: 13px;
   }
 
-  .apply-cover-letter {
-    margin-top: 25px;
+  .apply-resume-details {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .apply-resume-link {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+  }
+
+  .apply-hint {
+    font-size: 12px;
   }
 
   .apply-cover-letter textarea {
@@ -518,6 +693,13 @@
     font-size: 15px;
   }
 
+  .apply-footer {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 17px 12px;
+  }
+
   .apply-message {
     margin: 55px 15px;
     padding: 23px;
@@ -528,7 +710,7 @@
 
 @media (max-width: 360px) {
   .apply-brand {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .apply-dashboard-link {

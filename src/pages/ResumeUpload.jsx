@@ -2,6 +2,31 @@
 import { useState } from "react";
 import { supabase } from "../supabase";
 
+function createUniqueFileName() {
+  const browserCrypto = globalThis.crypto;
+
+  if (browserCrypto?.randomUUID) {
+    return browserCrypto.randomUUID();
+  }
+
+  if (browserCrypto?.getRandomValues) {
+    const values = new Uint32Array(4);
+    browserCrypto.getRandomValues(values);
+
+    return Array.from(values)
+      .map((value) => value.toString(16))
+      .join("");
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+const allowedFormats = {
+  pdf: "application/pdf",
+  doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
 function ResumeUpload({ user, profile, onResumeUpdated }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -20,23 +45,25 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
     if (!selectedFile) return;
 
-    // Mobile browsers may return an empty MIME type.
-    const fileName = selectedFile.name || "";
-    const isPdf =
-      fileName.toLowerCase().endsWith(".pdf") &&
-      (
-        selectedFile.type === "application/pdf" ||
-        selectedFile.type === ""
-      );
+    const extension = selectedFile.name
+      .split(".")
+      .pop()
+      .toLowerCase();
 
-    if (!isPdf) {
-      setError("Please select a valid PDF file.");
+    if (!allowedFormats[extension]) {
+      setError("Please select a PDF, DOC, or DOCX resume.");
       e.target.value = "";
       return;
     }
 
     if (selectedFile.size > 5 * 1024 * 1024) {
       setError("Resume size must not exceed 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    if (selectedFile.size === 0) {
+      setError("The selected file is empty. Please choose another file.");
       e.target.value = "";
       return;
     }
@@ -48,7 +75,7 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
     e.preventDefault();
 
     if (!file || !user) {
-      setError("Please select a PDF resume first.");
+      setError("Please select your resume first.");
       return;
     }
 
@@ -57,25 +84,35 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
     setSuccess("");
     setResumeUrl("");
 
-    const oldPath = profile?.resume_path || null;
+    let newPath = null;
 
     try {
-      const newPath = `${user.id}/${crypto.randomUUID()}.pdf`;
+      const extension = file.name.split(".").pop().toLowerCase();
+      const contentType = allowedFormats[extension];
 
-      // Upload the new resume to private storage.
+      const originalFileName = file.name;
+      const uniqueName = createUniqueFileName();
+
+      newPath = `${user.id}/${uniqueName}.${extension}`;
+
+      // Upload resume to Supabase Storage.
       const { error: uploadError } = await supabase.storage
         .from("candidate-resumes")
         .upload(newPath, file, {
-          contentType: "application/pdf",
+          contentType,
+          cacheControl: "3600",
           upsert: false,
         });
 
       if (uploadError) throw uploadError;
 
-      // Save the new file path in the candidate profile.
+      // Save storage path and original filename in candidate profile.
       const { error: updateError } = await supabase
         .from("candidate_profiles")
-        .update({ resume_path: newPath })
+        .update({
+          resume_path: newPath,
+          resume_file_name: originalFileName,
+        })
         .eq("id", user.id);
 
       if (updateError) {
@@ -86,26 +123,21 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
         throw updateError;
       }
 
-      // Remove the previous resume after successful replacement.
-      if (oldPath && oldPath !== newPath) {
-        const { error: deleteError } = await supabase.storage
-          .from("candidate-resumes")
-          .remove([oldPath]);
+      // Preserve previous resumes because existing applications
+      // may still refer to their original resume paths.
 
-        if (deleteError) {
-          console.error(
-            "Old resume cleanup failed:",
-            deleteError.message
-          );
-        }
+      if (onResumeUpdated) {
+        onResumeUpdated(newPath, originalFileName);
       }
 
-      onResumeUpdated(newPath);
       setFile(null);
       setSuccess("Your resume was uploaded successfully!");
 
       const input = document.getElementById("resume-file");
-      if (input) input.value = "";
+
+      if (input) {
+        input.value = "";
+      }
     } catch (err) {
       console.error("Resume upload error:", err);
       setError(err.message || "Resume upload failed.");
@@ -142,7 +174,7 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
       <h2>My Resume</h2>
 
       <p>
-        Upload your latest resume in PDF format.
+        Upload your latest resume in PDF, DOC, or DOCX format.
         Maximum file size: 5 MB.
       </p>
 
@@ -156,11 +188,15 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
       {profile?.resume_path ? (
         <div className="resume-current">
-          <span className="resume-file-icon">PDF</span>
+          <span className="resume-file-icon">CV</span>
 
           <div>
-            <strong>Resume uploaded</strong>
-            <p>Your resume is stored securely.</p>
+            <strong>Uploaded Resume</strong>
+
+            <p>
+              {profile.resume_file_name ||
+                "Original filename unavailable. Upload again to save it."}
+            </p>
           </div>
 
           <button
@@ -194,14 +230,14 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
       <form onSubmit={handleUpload} className="resume-form">
         <label htmlFor="resume-file">
           {profile?.resume_path
-            ? "Choose a new resume (PDF)"
-            : "Choose your resume (PDF)"}
+            ? "Choose a new resume"
+            : "Choose your resume"}
         </label>
 
         <input
           id="resume-file"
           type="file"
-          accept=".pdf,application/pdf"
+          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           onChange={handleFileChange}
           disabled={uploading}
         />

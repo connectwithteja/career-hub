@@ -44,6 +44,11 @@ function displayExperience(value) {
   return `${years} ${years === 1 ? "Year" : "Years"}`;
 }
 
+function isWordResume(resumePath) {
+  const extension = resumePath?.split(".").pop()?.toLowerCase();
+  return ["doc", "docx"].includes(extension);
+}
+
 export default function AdminApplications({
   selectedJobId = null,
   onClearJobFilter = () => {},
@@ -59,6 +64,8 @@ export default function AdminApplications({
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [resumeLinks, setResumeLinks] = useState({});
+  const [resumeLoadingId, setResumeLoadingId] = useState(null);
+
   const [profile, setProfile] = useState(null);
   const [profileLoadingId, setProfileLoadingId] = useState(null);
 
@@ -76,7 +83,7 @@ export default function AdminApplications({
       const data = await getAllApplications();
       setApplications(data);
     } catch (err) {
-      console.error(err);
+      console.error("Load applications error:", err);
       setError(err.message || "Unable to load applications.");
     } finally {
       setLoading(false);
@@ -249,24 +256,45 @@ export default function AdminApplications({
 
       setSuccess("Application status updated successfully!");
     } catch (err) {
+      console.error("Status update error:", err);
       setError(err.message || "Unable to update status.");
     } finally {
       setSavingId(null);
     }
   }
 
+  // Generate resume URL and show useful debugging information
   async function handleResume(id, resumePath) {
     try {
       setError("");
+      setSuccess("");
+      setResumeLoadingId(id);
+
+      console.log("1. Get Resume clicked");
+      console.log("2. Resume path:", resumePath);
+      console.log("3. File extension:", resumePath?.split(".").pop());
 
       const url = await getApplicationResumeUrl(resumePath);
+
+      console.log("4. Signed URL generated:", url);
+
+      if (!url) {
+        throw new Error("Supabase did not return a resume URL.");
+      }
 
       setResumeLinks((previous) => ({
         ...previous,
         [id]: url,
       }));
+
+      console.log("5. Resume link updated successfully");
     } catch (err) {
-      setError(err.message || "Unable to access resume.");
+      console.error("Resume URL error:", err);
+      setError(
+        err.message || "Unable to access the candidate's resume."
+      );
+    } finally {
+      setResumeLoadingId(null);
     }
   }
 
@@ -516,222 +544,237 @@ export default function AdminApplications({
                         </thead>
 
                         <tbody>
-                          {filteredApplications.map((application) => (
-                            <Fragment key={application.id}>
-                              <tr>
-                                <td>
-                                  <strong>
-                                    {application.full_name}
-                                  </strong>
-                                  <small>{application.email}</small>
-                                  <small>
-                                    {application.phone || "No phone"}
-                                  </small>
-                                </td>
+                          {filteredApplications.map((application) => {
+                            const wordResume = isWordResume(
+                              application.resume_path
+                            );
 
-                                <td>
-                                  <strong>
-                                    {displayExperience(
-                                      application.total_experience
+                            return (
+                              <Fragment key={application.id}>
+                                <tr>
+                                  <td>
+                                    <strong>
+                                      {application.full_name}
+                                    </strong>
+                                    <small>{application.email}</small>
+                                    <small>
+                                      {application.phone || "No phone"}
+                                    </small>
+                                  </td>
+
+                                  <td>
+                                    <strong>
+                                      {displayExperience(
+                                        application.total_experience
+                                      )}
+                                    </strong>
+                                    <small>
+                                      Relevant:{" "}
+                                      {displayExperience(
+                                        application.relevant_experience
+                                      )}
+                                    </small>
+                                  </td>
+
+                                  <td>
+                                    <strong>
+                                      {application.jobs?.title || "Job"}
+                                    </strong>
+                                    <small>
+                                      {application.jobs?.company_name}
+                                    </small>
+                                  </td>
+
+                                  <td>
+                                    {application.applied_at
+                                      ? new Date(
+                                          application.applied_at
+                                        ).toLocaleDateString()
+                                      : "-"}
+                                  </td>
+
+                                  <td>
+                                    {!application.resume_path ? (
+                                      "No resume"
+                                    ) : resumeLinks[application.id] ? (
+                                      <a
+                                        href={resumeLinks[application.id]}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        {wordResume
+                                          ? "Download Resume"
+                                          : "Open Resume"}
+                                      </a>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        disabled={
+                                          resumeLoadingId === application.id
+                                        }
+                                        onClick={() =>
+                                          handleResume(
+                                            application.id,
+                                            application.resume_path
+                                          )
+                                        }
+                                      >
+                                        {resumeLoadingId === application.id
+                                          ? "Generating Link..."
+                                          : "Get Resume Link"}
+                                      </button>
                                     )}
-                                  </strong>
-                                  <small>
-                                    Relevant:{" "}
-                                    {displayExperience(
-                                      application.relevant_experience
+                                  </td>
+
+                                  <td>
+                                    {application.cover_letter ? (
+                                      <details>
+                                        <summary>View Letter</summary>
+                                        <p>
+                                          {application.cover_letter}
+                                        </p>
+                                      </details>
+                                    ) : (
+                                      "Not provided"
                                     )}
-                                  </small>
-                                </td>
+                                  </td>
 
-                                <td>
-                                  <strong>
-                                    {application.jobs?.title || "Job"}
-                                  </strong>
-                                  <small>
-                                    {application.jobs?.company_name}
-                                  </small>
-                                </td>
-
-                                <td>
-                                  {application.applied_at
-                                    ? new Date(
-                                        application.applied_at
-                                      ).toLocaleDateString()
-                                    : "-"}
-                                </td>
-
-                                <td>
-                                  {!application.resume_path ? (
-                                    "No resume"
-                                  ) : resumeLinks[application.id] ? (
-                                    <a
-                                      href={resumeLinks[application.id]}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                    >
-                                      Open Resume
-                                    </a>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleResume(
+                                  <td>
+                                    <select
+                                      aria-label="Application status"
+                                      value={application.status}
+                                      disabled={
+                                        savingId === application.id
+                                      }
+                                      onChange={(e) =>
+                                        handleStatusChange(
                                           application.id,
-                                          application.resume_path
+                                          e.target.value
                                         )
                                       }
                                     >
-                                      Get Resume Link
+                                      {statuses.map((status) => (
+                                        <option
+                                          key={status}
+                                          value={status}
+                                        >
+                                          {formatStatus(status)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </td>
+
+                                  <td>
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        profileLoadingId === application.id
+                                      }
+                                      onClick={() =>
+                                        handleViewProfile(application)
+                                      }
+                                    >
+                                      {profileLoadingId === application.id
+                                        ? "Loading..."
+                                        : "View Profile"}
                                     </button>
-                                  )}
-                                </td>
+                                  </td>
 
-                                <td>
-                                  {application.cover_letter ? (
-                                    <details>
-                                      <summary>View Letter</summary>
-                                      <p>
-                                        {application.cover_letter}
-                                      </p>
-                                    </details>
-                                  ) : (
-                                    "Not provided"
-                                  )}
-                                </td>
-
-                                <td>
-                                  <select
-                                    aria-label="Application status"
-                                    value={application.status}
-                                    disabled={
-                                      savingId === application.id
-                                    }
-                                    onChange={(e) =>
-                                      handleStatusChange(
-                                        application.id,
-                                        e.target.value
-                                      )
-                                    }
-                                  >
-                                    {statuses.map((status) => (
-                                      <option
-                                        key={status}
-                                        value={status}
-                                      >
-                                        {formatStatus(status)}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </td>
-
-                                <td>
-                                  <button
-                                    type="button"
-                                    disabled={
-                                      profileLoadingId === application.id
-                                    }
-                                    onClick={() =>
-                                      handleViewProfile(application)
-                                    }
-                                  >
-                                    {profileLoadingId === application.id
-                                      ? "Loading..."
-                                      : "View Profile"}
-                                  </button>
-                                </td>
-
-                                <td>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      toggleNotes(application.id)
-                                    }
-                                  >
-                                    {openNotesId === application.id
-                                      ? "Hide Notes"
-                                      : "View / Add Notes"}
-                                  </button>
-                                </td>
-                              </tr>
-
-                              {openNotesId === application.id && (
-                                <tr>
-                                  <td colSpan="9">
-                                    <div className="admin-notes-panel">
-                                      <h3>
-                                        Admin Notes —{" "}
-                                        {application.full_name}
-                                      </h3>
-
-                                      <div className="admin-field">
-                                        <label>
-                                          Write a private recruitment note
-                                        </label>
-
-                                        <textarea
-                                          rows="3"
-                                          value={
-                                            noteDrafts[application.id] || ""
-                                          }
-                                          onChange={(e) =>
-                                            handleNoteChange(
-                                              application.id,
-                                              e.target.value
-                                            )
-                                          }
-                                          placeholder="Example: Candidate has strong SQL skills. Schedule technical interview."
-                                        />
-                                      </div>
-
-                                      <button
-                                        type="button"
-                                        className="admin-submit-btn"
-                                        disabled={
-                                          savingNoteId === application.id
-                                        }
-                                        onClick={() =>
-                                          handleAddNote(application.id)
-                                        }
-                                      >
-                                        {savingNoteId === application.id
-                                          ? "Saving..."
-                                          : "Add Note"}
-                                      </button>
-
-                                      <div className="admin-notes-list">
-                                        <h4>Previous Notes</h4>
-
-                                        {notesLoadingId === application.id ? (
-                                          <p>Loading notes...</p>
-                                        ) : (notes[application.id] || [])
-                                            .length === 0 ? (
-                                          <p>No notes added yet.</p>
-                                        ) : (
-                                          notes[application.id].map(
-                                            (item) => (
-                                              <div
-                                                className="admin-note-item"
-                                                key={item.id}
-                                              >
-                                                <p>{item.note}</p>
-
-                                                <small>
-                                                  Added on{" "}
-                                                  {new Date(
-                                                    item.created_at
-                                                  ).toLocaleString()}
-                                                </small>
-                                              </div>
-                                            )
-                                          )
-                                        )}
-                                      </div>
-                                    </div>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        toggleNotes(application.id)
+                                      }
+                                    >
+                                      {openNotesId === application.id
+                                        ? "Hide Notes"
+                                        : "View / Add Notes"}
+                                    </button>
                                   </td>
                                 </tr>
-                              )}
-                            </Fragment>
-                          ))}
+
+                                {openNotesId === application.id && (
+                                  <tr>
+                                    <td colSpan="9">
+                                      <div className="admin-notes-panel">
+                                        <h3>
+                                          Admin Notes —{" "}
+                                          {application.full_name}
+                                        </h3>
+
+                                        <div className="admin-field">
+                                          <label>
+                                            Write a private recruitment note
+                                          </label>
+
+                                          <textarea
+                                            rows="3"
+                                            value={
+                                              noteDrafts[application.id] || ""
+                                            }
+                                            onChange={(e) =>
+                                              handleNoteChange(
+                                                application.id,
+                                                e.target.value
+                                              )
+                                            }
+                                            placeholder="Example: Candidate has strong SQL skills. Schedule technical interview."
+                                          />
+                                        </div>
+
+                                        <button
+                                          type="button"
+                                          className="admin-submit-btn"
+                                          disabled={
+                                            savingNoteId === application.id
+                                          }
+                                          onClick={() =>
+                                            handleAddNote(application.id)
+                                          }
+                                        >
+                                          {savingNoteId === application.id
+                                            ? "Saving..."
+                                            : "Add Note"}
+                                        </button>
+
+                                        <div className="admin-notes-list">
+                                          <h4>Previous Notes</h4>
+
+                                          {notesLoadingId === application.id ? (
+                                            <p>Loading notes...</p>
+                                          ) : (
+                                            (notes[application.id] || [])
+                                              .length === 0
+                                          ) ? (
+                                            <p>No notes added yet.</p>
+                                          ) : (
+                                            notes[application.id].map(
+                                              (item) => (
+                                                <div
+                                                  className="admin-note-item"
+                                                  key={item.id}
+                                                >
+                                                  <p>{item.note}</p>
+
+                                                  <small>
+                                                    Added on{" "}
+                                                    {new Date(
+                                                      item.created_at
+                                                    ).toLocaleString()}
+                                                  </small>
+                                                </div>
+                                              )
+                                            )
+                                          )}
+                                        </div>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </Fragment>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
