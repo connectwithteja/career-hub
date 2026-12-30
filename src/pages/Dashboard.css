@@ -598,3 +598,69 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* MOBILE-FRIENDLY RESUME FILE STATUS */
+
+.resume-file-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 55px;
+  padding: 13px 15px;
+  background: #e9e3d5;
+  border: 1px solid #d8cfbb;
+  border-radius: 9px;
+  color: #687386;
+  overflow-wrap: anywhere;
+}
+
+.resume-file-status:has(.resume-file-status-icon) {
+  border-color: #c9b779;
+  background: #f3efe5;
+  color: #263247;
+}
+
+.resume-file-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  background: #101b30;
+  color: #d4af37;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.resume-file-status strong {
+  color: #101b30;
+  display: block;
+  font-size: 14px;
+}
+
+.resume-file-status p {
+  margin: 4px 0;
+  color: #665017;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.resume-file-status small {
+  color: #85816f;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .resume-form input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    font-size: 13px;
+  }
+
+  .resume-file-status {
+    padding: 12px;
+  }
+}

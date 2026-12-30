@@ -45,11 +45,9 @@ export default function AdminDashboard() {
   const [success, setSuccess] = useState("");
 
   const [jobStatusFilter, setJobStatusFilter] = useState("all");
-
-  // Selected job for viewing its applicants
   const [selectedJobId, setSelectedJobId] = useState(null);
 
-  // Automatically filter applicants when a job is selected from the homepage.
+  // Automatically select a job when opened from the homepage.
   useEffect(() => {
     const jobId = searchParams.get("jobId");
 
@@ -219,7 +217,7 @@ export default function AdminDashboard() {
       await loadJobs();
     } catch (err) {
       console.error(err);
-      setError(err.message || "Unable to delete job.");
+      setError(err.message || "Unable to delete the job.");
     }
   }
 
@@ -233,7 +231,7 @@ export default function AdminDashboard() {
     }
   }
 
-  // Dashboard statistics
+  // Dashboard statistics.
   const openCount = jobs.filter(
     (job) => job.status === "open"
   ).length;
@@ -246,11 +244,12 @@ export default function AdminDashboard() {
     (job) => job.status === "closed"
   ).length;
 
-  // Navigate to the relevant pages or filtered job list
+  // Total Jobs: navigate directly to the homepage jobs section.
   function openHomePage() {
-    navigate("/");
+    navigate("/#jobs");
   }
 
+  // Open Jobs: navigate directly to the homepage jobs section.
   function openAvailableJobs() {
     navigate("/#jobs");
   }
@@ -266,7 +265,7 @@ export default function AdminDashboard() {
     }, 100);
   }
 
-  // Show applicants for the selected job
+  // Show applicants for the selected job.
   function showJobApplicants(job) {
     setSelectedJobId(job.id);
 
@@ -285,7 +284,7 @@ export default function AdminDashboard() {
     }
   }
 
-  // Filter jobs in the HR job management table
+  // Filter jobs in the HR job management table.
   const filteredAdminJobs =
     jobStatusFilter === "all"
       ? jobs
@@ -325,7 +324,7 @@ export default function AdminDashboard() {
             tabIndex={0}
             onClick={openHomePage}
             onKeyDown={(e) => handleStatKeyDown(e, openHomePage)}
-            title="Go to TalentBridge home page"
+            title="View all jobs on TalentBridge"
           >
             <span>Total Jobs</span>
             <strong>{jobs.length}</strong>
@@ -667,9 +666,7 @@ export default function AdminDashboard() {
                       <td>{job.openings}</td>
 
                       <td>
-                        <span
-                          className={`admin-status ${job.status}`}
-                        >
+                        <span className={`admin-status ${job.status}`}>
                           {job.status}
                         </span>
                       </td>

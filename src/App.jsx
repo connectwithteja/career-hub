@@ -5,6 +5,7 @@ import {
   Route,
   Navigate,
   useNavigate,
+  useLocation,
 } from "react-router-dom";
 
 import Register from "./pages/Register";
@@ -37,6 +38,7 @@ const categories = [
 function Home() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const routerLocation = useLocation();
 
   const [jobs, setJobs] = useState([]);
   const [search, setSearch] = useState("");
@@ -99,6 +101,25 @@ function Home() {
 
     loadJobs();
   }, []);
+
+  // Handle navigation from HR Dashboard to the public jobs section.
+  useEffect(() => {
+    if (routerLocation.hash !== "#jobs") return;
+
+    setActiveSection("open");
+    setCategory("All Jobs");
+    setSearch("");
+    setLocation("");
+
+    const timer = window.setTimeout(() => {
+      document.getElementById("jobs")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [routerLocation.pathname, routerLocation.hash]);
 
   const openJobsList = useMemo(
     () => jobs.filter((job) => job.status === "open"),

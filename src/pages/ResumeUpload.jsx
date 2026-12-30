@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { supabase } from "../supabase";
 
 function createUniqueFileName() {
@@ -35,15 +35,18 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
   const [success, setSuccess] = useState("");
   const [resumeUrl, setResumeUrl] = useState("");
 
+  const fileInputRef = useRef(null);
+
   function handleFileChange(e) {
-    const selectedFile = e.target.files?.[0];
+    const selectedFile = e.currentTarget.files?.[0];
 
     setError("");
     setSuccess("");
     setResumeUrl("");
-    setFile(null);
 
-    if (!selectedFile) return;
+    if (!selectedFile) {
+      return;
+    }
 
     const extension = selectedFile.name
       .split(".")
@@ -51,20 +54,23 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
       .toLowerCase();
 
     if (!allowedFormats[extension]) {
+      setFile(null);
       setError("Please select a PDF, DOC, or DOCX resume.");
-      e.target.value = "";
+      e.currentTarget.value = "";
       return;
     }
 
     if (selectedFile.size > 5 * 1024 * 1024) {
+      setFile(null);
       setError("Resume size must not exceed 5 MB.");
-      e.target.value = "";
+      e.currentTarget.value = "";
       return;
     }
 
     if (selectedFile.size === 0) {
+      setFile(null);
       setError("The selected file is empty. Please choose another file.");
-      e.target.value = "";
+      e.currentTarget.value = "";
       return;
     }
 
@@ -95,7 +101,6 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
       newPath = `${user.id}/${uniqueName}.${extension}`;
 
-      // Upload resume to Supabase Storage.
       const { error: uploadError } = await supabase.storage
         .from("candidate-resumes")
         .upload(newPath, file, {
@@ -106,7 +111,6 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
       if (uploadError) throw uploadError;
 
-      // Save storage path and original filename in candidate profile.
       const { error: updateError } = await supabase
         .from("candidate_profiles")
         .update({
@@ -123,9 +127,6 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
         throw updateError;
       }
 
-      // Preserve previous resumes because existing applications
-      // may still refer to their original resume paths.
-
       if (onResumeUpdated) {
         onResumeUpdated(newPath, originalFileName);
       }
@@ -133,10 +134,8 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
       setFile(null);
       setSuccess("Your resume was uploaded successfully!");
 
-      const input = document.getElementById("resume-file");
-
-      if (input) {
-        input.value = "";
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
       }
     } catch (err) {
       console.error("Resume upload error:", err);
@@ -192,7 +191,6 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
 
           <div>
             <strong>Uploaded Resume</strong>
-
             <p>
               {profile.resume_file_name ||
                 "Original filename unavailable. Upload again to save it."}
@@ -235,18 +233,31 @@ function ResumeUpload({ user, profile, onResumeUpdated }) {
         </label>
 
         <input
+          ref={fileInputRef}
           id="resume-file"
           type="file"
           accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           onChange={handleFileChange}
+          onInput={handleFileChange}
           disabled={uploading}
         />
 
-        {file && (
-          <p className="resume-selected">
-            Selected: {file.name}
-          </p>
-        )}
+        <div className="resume-file-status" aria-live="polite">
+          {file ? (
+            <>
+              <span className="resume-file-status-icon">✓</span>
+              <div>
+                <strong>Resume selected</strong>
+                <p>{file.name}</p>
+                <small>
+                  {(file.size / (1024 * 1024)).toFixed(2)} MB
+                </small>
+              </div>
+            </>
+          ) : (
+            <span>No resume selected yet.</span>
+          )}
+        </div>
 
         <button
           type="submit"
